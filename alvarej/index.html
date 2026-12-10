@@ -6291,7 +6291,9 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
       layer.appendChild(burst);
       active.push(burst);
       burst.cleanupTimer = setTimeout(function () { removeBurst(burst); }, 1100);
-      if (mode === 'epic' && (detail.kind === 'spell' || detail.kind === 'slot')) {
+      // Only SPENDING goes full screen: giving a slot back (amount +1) did nothing worth a
+      // show, so it keeps the ordinary burst (owner, 2026-12-10).
+      if (mode === 'epic' && (detail.kind === 'spell' || (detail.kind === 'slot' && !(Number(detail.amount) > 0)))) {
         playEpic(profile[0], artwork.svg, level,
           detail.kind === 'spell' && typeof detail.name === 'string' ? detail.name : '',
           { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
