@@ -795,13 +795,16 @@ html[data-preview-layout="v2"] #spelltable td,
 html[data-preview-layout="v2"] #spelltable td.ed,
 html[data-preview-layout="v2"] .sheet .box .body #spelltable td.conc{font-weight:400}
 html[data-preview-layout="v2"] #spelltable td.nm{font-weight:700}
-/* A heavier blue rule opens each spell-level group; item effects count as their own group.
-   Blue, not black, at the owner's word (2026-12-02). */
+/* A thin black rule opens each spell-level group, the same 1px --line as the header rule and
+   the box frame (owner 2026-12-13; it was a heavy blue one). Item effects count as their own
+   group. The table collapses borders and an equal-width conflict goes to the upper cell, so
+   the row above the group must carry the black bottom too, or its grey hairline wins. */
 @media(min-width:761px){
- html[data-preview-layout="v2"] #spelltable tr.spell-group-start>td{border-top:2px solid var(--hand)}
+ html[data-preview-layout="v2"] #spelltable tr.spell-group-start>td{border-top:1px solid var(--line)}
+ html[data-preview-layout="v2"] #spelltable tr:has(+tr.spell-group-start)>td{border-bottom:1px solid var(--line)}
 }
 @media(max-width:760px){
- html[data-preview-layout="v2"] #spelltable tr.spell-group-start{border-top:2px solid var(--hand)}
+ html[data-preview-layout="v2"] #spelltable tr.spell-group-start{border-top:1px solid var(--line)}
 }
 html[data-preview-layout="v2"] .spell-slot-use{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:34px;max-width:100%;height:26px;padding:0 3px;border:1px solid var(--button-ink,var(--hand));border-radius:4px;background:var(--paper);color:var(--button-ink,var(--hand));font:inherit;line-height:1;vertical-align:middle;cursor:pointer}
 html[data-preview-layout="v2"] .spell-slot-use>svg{width:13px;min-width:9px;height:15px;flex:0 1 13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -975,30 +978,14 @@ html[data-preview-layout="v2"] .spell-cast-effect[data-mode="light"] .spell-effe
 @keyframes spell-fx-lift{0%{opacity:0;transform:translateY(0)}16%{opacity:.85}65%{opacity:.65}100%{opacity:0;transform:translateY(-28px)}}
 @keyframes spell-fx-mote{0%{opacity:0;transform:translateY(-6px)}20%{opacity:.55}100%{opacity:0;transform:translateY(-46px)}}
 @keyframes spell-fx-cost{0%{opacity:0;transform:translateY(2px)}20%{opacity:.8}75%{opacity:.65}100%{opacity:0;transform:translateY(-18px)}}
-/* Full-screen spell mode (owner, 2026-12-10). Sizes come from sheet-ui.js per spell level. */
+/* Full-screen spell mode (owner, 2026-12-10). Each spell draws its own scene on the canvas
+   (epicScenes in sheet-ui.js); CSS only places the canvas, the caption and the frosted glass of Невидимость. */
 html[data-preview-layout="v2"] .spell-epic{position:absolute;inset:0;pointer-events:none;color:var(--fx-color)}
-html[data-preview-layout="v2"] .spell-epic-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--fx-color) 34%,transparent) 0,rgba(6,8,20,var(--epic-dim)) 58%,rgba(6,8,20,calc(var(--epic-dim) + .12)) 100%);animation:epic-dim var(--epic-ms) ease-out both}
 html[data-preview-layout="v2"] .spell-epic-canvas{position:absolute;inset:0;width:100%;height:100%}
-html[data-preview-layout="v2"] .spell-epic-glyph{position:absolute;left:50%;top:50%;width:calc(var(--epic-size)*.34);height:calc(var(--epic-size)*.34);color:#fff;filter:drop-shadow(0 0 5px var(--fx-color)) drop-shadow(0 0 22px var(--fx-color));animation:epic-glyph var(--epic-ms) cubic-bezier(.2,.8,.2,1) both}
-html[data-preview-layout="v2"] .spell-epic-glyph svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-html[data-preview-layout="v2"] .spell-epic-circle{position:absolute;left:50%;top:50%;width:var(--epic-size);height:var(--epic-size);overflow:visible;fill:none;stroke:var(--fx-color);stroke-width:1.1;filter:drop-shadow(0 0 4px var(--fx-color));animation:epic-circle var(--epic-ms) ease-out both}
-html[data-preview-layout="v2"] .spell-epic-circle path{fill:var(--fx-color);stroke:none}
-html[data-preview-layout="v2"] .spell-epic-ring-dots{stroke-dasharray:1.5 4.5}
-html[data-preview-layout="v2"] .spell-epic-ring-dash{stroke-dasharray:12 3 2 3}
-html[data-preview-layout="v2"] .spell-epic-star{stroke:color-mix(in srgb,var(--fx-color) 60%,#fff);stroke-width:.9}
-html[data-preview-layout="v2"] .spell-epic-spin{animation:epic-spin var(--epic-ms) linear both}
-html[data-preview-layout="v2"] .spell-epic-spin-back{animation:epic-spin-back var(--epic-ms) linear both}
-html[data-preview-layout="v2"] .spell-epic-rays{position:absolute;left:50%;top:50%;width:calc(var(--epic-size)*2.6);height:calc(var(--epic-size)*2.6);background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--fx-color) 65%,#fff) 0deg 3deg,transparent 3deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);mix-blend-mode:screen;animation:epic-rays var(--epic-ms) ease-out both}
-html[data-preview-layout="v2"] .spell-epic-name{position:absolute;left:50%;top:min(calc(50% + var(--epic-size)*.5 + 10px),calc(100% - 3.4em));width:max-content;max-width:92vw;text-align:center;font:700 var(--epic-font)/1.1 "PT Sans Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px var(--fx-color),0 0 26px var(--fx-color),0 2px 3px rgba(0,0,0,.45);animation:epic-name var(--epic-ms) ease-out both}
-html[data-preview-layout="v2"] .spell-epic-flash{position:absolute;inset:0;background:radial-gradient(circle,#fff 0,color-mix(in srgb,var(--fx-color) 55%,#fff) 38%,transparent 80%);mix-blend-mode:screen;animation:epic-flash var(--epic-ms) ease-out both}
-@keyframes epic-dim{0%{opacity:0}12%{opacity:1}70%{opacity:.85}100%{opacity:0}}
-@keyframes epic-glyph{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-25deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(4deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
-@keyframes epic-circle{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:.95;transform:translate(-50%,-50%) scale(1)}75%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
-@keyframes epic-spin{from{transform:rotate(0)}to{transform:rotate(140deg)}}
-@keyframes epic-spin-back{from{transform:rotate(0)}to{transform:rotate(-200deg)}}
-@keyframes epic-rays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.5)}20%{opacity:.55}100%{opacity:0;transform:translate(-50%,-50%) rotate(40deg) scale(1.1)}}
+html[data-preview-layout="v2"] .spell-epic-glass{position:absolute;inset:0;-webkit-backdrop-filter:blur(3px) saturate(.35) brightness(1.12);backdrop-filter:blur(3px) saturate(.35) brightness(1.12);animation:epic-glass var(--epic-ms) linear both}
+html[data-preview-layout="v2"] .spell-epic-name{position:absolute;left:50%;top:74%;width:max-content;max-width:92vw;text-align:center;font:700 var(--epic-font)/1.1 "PT Sans Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px var(--fx-color),0 0 26px var(--fx-color),0 2px 3px rgba(0,0,0,.5);animation:epic-name var(--epic-ms) ease-out both}
+@keyframes epic-glass{0%,10%{clip-path:inset(0 100% 0 0);opacity:1}65%{clip-path:inset(0 0 0 0);opacity:1}82%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
 @keyframes epic-name{0%,15%{opacity:0;letter-spacing:.3em;transform:translateX(-50%) translateY(10px)}32%{opacity:1;letter-spacing:.08em;transform:translateX(-50%) translateY(0)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
-@keyframes epic-flash{0%,14%{opacity:0}19%{opacity:.85}40%{opacity:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
  html[data-preview-layout="v2"] .spell-cast-effect{display:none}
  html[data-preview-layout="v2"] .spell-epic{display:none}
@@ -6045,12 +6032,14 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
     }
     function clearEffects() { active.slice().forEach(removeBurst); }
 
-    // «На весь экран» (owner, 2026-12-10: «супер красивые и на весь экран, крутость зависит
-    // от уровня заклинания»). Only spell casts go full screen - every other control keeps the
-    // ordinary particle burst, or every HP click would flood the screen. The spell level sets
-    // the tier: more particles, a wider reach, longer life; a rune circle from level 2, light
-    // rays from 3, a third ring and spinning sparks from 4, a white flash from 5. One overlay
-    // at a time on one canvas with pre-rendered glow sprites; names enter as textContent only.
+    // «На весь экран» (owner, 2026-12-10). His words, twice: «супер красивые и на весь экран,
+    // крутость зависит от уровня заклинания», then «у каждого разную ... гром, молния и т.п.».
+    // So every spell plays its OWN scene on one full-screen canvas (epicScenes): Волна грома is
+    // a storm with lightning, rain and a shock wave, Возвращение к жизни a phoenix of fire,
+    // Лечащее слово healing words flying to an ally, Гипнотический узор a rainbow spiral, and so
+    // on. The spell level only SCALES a scene - more of everything, longer, a white impact flash
+    // from level 5 - it never picks the scene. Only spending goes full screen; every other
+    // control keeps the ordinary burst. One overlay at a time; names enter as textContent only.
     var epic = null;
     function stopEpic() {
       if (!epic) return;
@@ -6059,129 +6048,930 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
       epic.root.remove();
       epic = null;
     }
+    // Spell note id (or slot key for a bare slot pip) -> scene. Anything else gets 'bless'.
+    var epicScenes = {
+      'sp-полет': 'flight', 'sp-левитация': 'levitate', 'sp-невидимость': 'veil',
+      'sp-благословение': 'bless', 'sp-лечащее слово': 'healword', 'sp-множественное лечащее слово': 'healword-mass',
+      'sp-лечение ран': 'heal', 'sp-множественное лечение ран': 'heal-mass', 'sp-маскировка': 'mask',
+      'sp-искусная острота': 'mockery', 'sp-волна грома': 'thunder', 'sp-малое восстановление': 'sprout',
+      'sp-отражения': 'mirrors', 'sp-заимствованные знания': 'book', 'sp-подмога': 'shield',
+      'sp-туманный шаг': 'mist', 'sp-гипнотический узор': 'spiral', 'sp-послание': 'message',
+      'sp-переносящая дверь': 'portal', 'sp-возвращение к жизни': 'phoenix', 'sp-свет': 'light',
+      'slot-1': 'bless', 'slot-2': 'mirrors', 'slot-3': 'spiral', 'slot-4': 'portal', 'slot-5': 'phoenix',
+      'slot-6': 'thunder', 'slot-7': 'shield', 'slot-8': 'sprout', 'slot-9': 'flight'
+    };
+    var spriteCache = {};
     function glowSprite(color) {
+      if (spriteCache[color]) return spriteCache[color];
       var sprite = document.createElement('canvas');
       sprite.width = sprite.height = 64;
-      var g = sprite.getContext('2d');
-      var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      var sg = sprite.getContext('2d'), grad = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
       grad.addColorStop(0, 'rgba(255,255,255,1)');
       grad.addColorStop(0.24, color);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
+      sg.fillStyle = grad;
+      sg.fillRect(0, 0, 64, 64);
+      return (spriteCache[color] = sprite);
+    }
+    function rgba(rgb, a) {
+      return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    // 0 -> 1 by `rise`, 1 until `fall`, then back to 0 at the end of the scene.
+    function swell(t, rise, fall) { return t < rise ? t / rise : t > fall ? clamp01((1 - t) / (1 - fall)) : 1; }
+    function hump(a) { return a <= 0 || a >= 1 ? 0 : Math.sin(a * Math.PI); }
+    // Canvas IGNORES a negative globalAlpha and keeps the previous one, so always clamp.
+    function fade(g, a) { g.globalAlpha = clamp01(a); }
+    function dot(g, sprite, x, y, size, alpha) {
+      if (!(alpha > 0) || !(size > 0)) return;
+      fade(g, alpha);
+      g.drawImage(sprite, x - size, y - size, size * 2, size * 2);
+    }
+    function wash(S, inner, outer, alpha, x, y) {
+      var g = S.g, grad = g.createRadialGradient(x, y, 0, x, y, Math.hypot(S.w, S.h) * 0.75);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(1, outer);
+      g.globalCompositeOperation = 'source-over';
+      fade(g, alpha * 1.5);                    // the sheet is light: light needs a dark sky to show
       g.fillStyle = grad;
-      g.fillRect(0, 0, 64, 64);
-      return sprite;
+      g.fillRect(-40, -40, S.w + 80, S.h + 80);
     }
-    function runeCircle(tier) {
-      var rings = '<circle r="96"/><circle class="spell-epic-ring-dots" r="84"/>';
-      if (tier >= 4) rings += '<circle class="spell-epic-ring-dash" r="60"/>';
-      var marks = '', count = 12 + tier * 2;
+    function archPath(g, x, y, w, h) {
+      var r = w / 2;
+      g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + r); g.arc(x + r, y + r, r, Math.PI, 0);
+      g.lineTo(x + w, y + h); g.closePath();
+    }
+    function bezier(a, m, b, u) {
+      return { x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * m.x + u * u * b.x,
+               y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * m.y + u * u * b.y };
+    }
+    // One point in the middle, or several spread around it for spells with many targets.
+    function targets(S, count) {
+      var list = [];
       for (var i = 0; i < count; i++) {
-        marks += '<path transform="rotate(' + (i * 360 / count).toFixed(2) + ')" d="M0 -97 L2.6 -92 L0 -87 L-2.6 -92 Z"/>';
+        var a = i / count * Math.PI * 2 + rnd(-0.3, 0.3);
+        list.push(count === 1 ? { x: S.cx, y: S.cy } :
+          { x: S.cx + Math.cos(a) * S.w * 0.32, y: S.cy + Math.sin(a) * S.h * 0.28 });
       }
-      var star = '';
-      if (tier >= 3) {
-        var points = tier >= 5 ? 7 : 5, pts = [];
-        for (var k = 0; k < points; k++) {
-          var a = (k * 2 * 360 / points - 90) * Math.PI / 180;
-          pts.push((Math.cos(a) * 80).toFixed(1) + ',' + (Math.sin(a) * 80).toFixed(1));
-        }
-        star = '<polygon class="spell-epic-star" points="' + pts.join(' ') + '"/>';
-      }
-      return '<g class="spell-epic-spin">' + rings + marks + '</g><g class="spell-epic-spin-back">' + star + '</g>';
+      return list;
     }
-    function playEpic(color, svg, level, name, origin) {
+    function glyphRain(S, chars, count, font) {
+      var list = [];
+      for (var i = 0; i < count; i++) {
+        list.push({ ch: chars.charAt(Math.floor(rnd(0, chars.length))), x: rnd(0, 1) * S.w, y: rnd(0.2, 1.1) * S.h,
+          start: rnd(0, 0.6), size: Math.round(rnd(14, 30) * (S.phone ? 0.85 : 1)), font: font });
+      }
+      return list;
+    }
+
+    var scenes = {
+      // Волна грома: a storm - rain, forked lightning, thunder rolling out of the caster, shaking.
+      thunder: function (S) {
+        var g = S.g, bolts = [], drops = [], waves = 1 + Math.floor(S.tier / 3);
+        function jag(x0, y0, x1, y1, spread, out) {
+          if (spread < 6) { out.push([x1, y1]); return; }
+          var mx = (x0 + x1) / 2 + rnd(-spread, spread), my = (y0 + y1) / 2 + rnd(-spread, spread) * 0.4;
+          jag(x0, y0, mx, my, spread / 2, out);
+          jag(mx, my, x1, y1, spread / 2, out);
+        }
+        var boltCount = Math.round((2 + S.tier * 1.2) * (S.phone ? 0.7 : 1));
+        for (var i = 0; i < boltCount; i++) {
+          var x0 = rnd(0.05, 0.95) * S.w, x1 = i ? rnd(0.1, 0.9) * S.w : S.cx, y1 = i ? rnd(0.45, 1) * S.h : S.cy;
+          var pts = [[x0, -10]], branches = [];
+          jag(x0, -10, x1, y1, S.h * 0.18, pts);
+          for (var b = 0; b < 1 + S.tier / 3; b++) {
+            var from = pts[Math.floor(rnd(0.2, 0.7) * pts.length)], bp = [from];
+            jag(from[0], from[1], from[0] + rnd(-0.25, 0.25) * S.w, from[1] + rnd(0.1, 0.3) * S.h, S.h * 0.07, bp);
+            branches.push(bp);
+          }
+          bolts.push({ at: i ? rnd(0.1, 0.72) : 0.14, pts: pts, branches: branches });
+        }
+        for (var d = 0; d < Math.round(90 * S.more + S.tier * 10); d++) {
+          drops.push({ x: rnd(-0.2, 1.1) * S.w, y: rnd(0, 1.2) * S.h, v: rnd(0.9, 1.6) * S.h, len: rnd(14, 34) });
+        }
+        function path(pts) {
+          g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+          for (var p = 1; p < pts.length; p++) g.lineTo(pts[p][0], pts[p][1]);
+          g.stroke();
+        }
+        return function (t) {
+          var on = swell(t, 0.1, 0.75), flash = 0;
+          wash(S, 'rgba(40,52,90,.55)', 'rgba(6,8,22,.92)', on * (0.55 + S.k * 0.35), S.cx, S.cy * 0.4);
+          bolts.forEach(function (bolt) { var age = (t - bolt.at) / 0.09; if (age > 0 && age < 1) flash = Math.max(flash, 1 - age); });
+          g.save();
+          if (flash) g.translate(rnd(-1, 1) * flash * (2 + S.tier), rnd(-1, 1) * flash * (2 + S.tier));
+          g.globalCompositeOperation = 'source-over';
+          g.strokeStyle = 'rgba(190,210,255,.55)'; g.lineWidth = 1; fade(g, on * 0.7);
+          g.beginPath();
+          drops.forEach(function (r) {
+            var y = (r.y + r.v * t * 1.5) % (S.h * 1.2), x = r.x + y * 0.18;
+            g.moveTo(x, y); g.lineTo(x - r.len * 0.18, y - r.len);
+          });
+          g.stroke();
+          g.globalCompositeOperation = 'lighter';
+          for (var wv = 0; wv < waves; wv++) {
+            var local = (t - 0.12 - wv * 0.08) / 0.5;
+            if (local <= 0 || local >= 1) continue;
+            var rad = (1 - Math.pow(1 - local, 2)) * Math.hypot(S.w, S.h) * (0.35 + S.k * 0.5);
+            fade(g, (1 - local) * 0.8); g.strokeStyle = S.color; g.lineWidth = 12 * (1 - local) + 2;
+            g.beginPath(); g.arc(S.ox, S.oy, rad, 0, Math.PI * 2); g.stroke();
+            fade(g, (1 - local) * 0.6); g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+            g.beginPath(); g.arc(S.ox, S.oy, rad * 0.97, 0, Math.PI * 2); g.stroke();
+          }
+          g.lineJoin = 'round';
+          bolts.forEach(function (bolt) {
+            var age = (t - bolt.at) / 0.14;
+            if (age <= 0 || age >= 1) return;
+            var a = age < 0.15 ? 1 : (1 - age) * (Math.random() < 0.3 ? 0.3 : 1);
+            fade(g, a * 0.5); g.strokeStyle = S.color; g.lineWidth = 9 + S.k * 6; path(bolt.pts);
+            fade(g, a); g.strokeStyle = '#ffffff'; g.lineWidth = 2 + S.k * 2; path(bolt.pts);
+            g.lineWidth = 1.2; fade(g, a * 0.8); bolt.branches.forEach(path);
+          });
+          g.restore();
+          if (flash) {
+            g.globalCompositeOperation = 'lighter'; fade(g, flash * (0.22 + S.k * 0.3));
+            g.fillStyle = '#dfe8ff'; g.fillRect(0, 0, S.w, S.h);
+          }
+        };
+      },
+
+      // Возвращение к жизни: fire rises from the floor and a phoenix spreads its wings.
+      phoenix: function (S) {
+        var g = S.g, fire = [glowSprite('#fff3b0'), glowSprite('#ff9a2e'), glowSprite('#e0362a')], parts = [];
+        for (var i = 0; i < Math.round(170 * S.more); i++) {
+          var pillar = i % 3 === 0;
+          parts.push({ x: pillar ? S.cx + rnd(-1, 1) * S.w * 0.06 : rnd(-0.05, 1.05) * S.w, start: rnd(0, 0.7),
+            life: rnd(0.25, 0.45), rise: S.h * (pillar ? rnd(0.8, 1.2) : rnd(0.3, 0.65)),
+            size: rnd(10, 26) * (1 + S.k * 0.8), wob: rnd(0, 6.28) });
+        }
+        var wingPts = Math.round(80 * (S.phone ? 0.6 : 1));
+        return function (t) {
+          var on = swell(t, 0.12, 0.74);
+          wash(S, 'rgba(120,40,10,.35)', 'rgba(20,4,2,.88)', on * (0.45 + S.k * 0.4), S.cx, S.h);
+          g.globalCompositeOperation = 'lighter';
+          var floor = g.createLinearGradient(0, S.h, 0, S.h * 0.5);
+          floor.addColorStop(0, 'rgba(255,120,30,.6)'); floor.addColorStop(1, 'rgba(255,80,20,0)');
+          fade(g, on); g.fillStyle = floor; g.fillRect(0, S.h * 0.5, S.w, S.h * 0.5);
+          parts.forEach(function (p) {
+            var a = (t - p.start) / p.life;
+            if (a <= 0 || a >= 1) return;
+            dot(g, fire[a < 0.3 ? 0 : a < 0.65 ? 1 : 2], p.x + Math.sin(p.wob + a * 7) * 18 * a,
+              S.h + 20 - a * p.rise, p.size * (1 - a * 0.6), (1 - a) * 1.1);
+          });
+          var wt = (t - 0.26) / 0.62;
+          if (wt > 0 && wt < 1) {
+            var flap = Math.sin(wt * Math.PI * (2 + S.k * 2)), span = Math.min(S.w * 0.46, S.h * 0.75) * (0.55 + S.k * 0.45);
+            var by = S.cy - wt * S.h * 0.1, alpha = hump(wt);
+            for (var side = -1; side <= 1; side += 2) {
+              for (var q = 0; q < wingPts; q++) {
+                var u = q / wingPts;
+                var x = S.cx + side * u * span;
+                var y = by - Math.sin(u * Math.PI * 0.9) * span * 0.45 * (0.55 + 0.45 * flap) + u * u * span * 0.3;
+                dot(g, fire[u < 0.45 ? 0 : 1], x + rnd(-4, 4), y + rnd(-4, 4) + u * rnd(0, 34),
+                  (15 - u * 8) * (1 + S.k * 0.6), alpha * (1 - u * 0.4));
+              }
+            }
+            for (var bq = 0; bq < 24; bq++) {
+              dot(g, fire[bq < 6 ? 0 : 1], S.cx + rnd(-5, 5) + Math.sin(bq * 0.5 + t * 20) * bq * 0.6,
+                by - 30 + bq * 10, 18 - bq * 0.5, alpha);
+            }
+          }
+        };
+      },
+
+      // Лечение ран: columns of light come down onto the healed, whose heart beats twice.
+      heal: function (S) {
+        var g = S.g, spots = targets(S, S.mass ? 6 : 1), motes = [], crosses = [];
+        var soft = glowSprite('#eaffea'), spr = glowSprite(S.color);
+        for (var i = 0; i < Math.round(90 * S.more); i++) {
+          motes.push({ x: rnd(0, 1) * S.w, start: rnd(0, 0.6), life: rnd(0.35, 0.6), rise: S.h * rnd(0.3, 0.8),
+            size: rnd(4, 10) * (1 + S.k * 0.5), sway: rnd(0, 6.28) });
+        }
+        spots.forEach(function (p) {
+          for (var c = 0; c < Math.round((S.mass ? 3 : 10) + 8 * S.k); c++) {
+            crosses.push({ x: p.x + rnd(-90, 90), y: p.y + rnd(-60, 80), start: rnd(0.3, 0.6), size: rnd(8, 18) * (1 + S.k * 0.6) });
+          }
+        });
+        return function (t) {
+          var on = swell(t, 0.15, 0.72), beam = clamp01((t - 0.08) / 0.25);
+          wash(S, 'rgba(24,70,48,.5)', 'rgba(2,14,10,.85)', on * (0.4 + S.k * 0.3), S.cx, S.h * 0.3);
+          g.globalCompositeOperation = 'lighter';
+          spots.forEach(function (p, i) {
+            // A soft shaft: the round glow sprite stretched from the sky down to the target.
+            var bw = (S.mass ? 150 : 380) * (1 + S.k * 0.6) * (S.phone ? 0.6 : 1), wob = Math.sin(t * 9 + i) * 6;
+            fade(g, on * beam * 0.9);
+            g.drawImage(spr, p.x - bw / 2 + wob, -p.y * 0.6, bw, p.y * 1.75);
+            fade(g, on * beam * 0.8);
+            g.drawImage(soft, p.x - bw / 6 + wob, -p.y * 0.4, bw / 3, p.y * 1.45);
+            var beat = Math.max(hump((t - 0.32) / 0.12), hump((t - 0.47) / 0.12) * 0.8);
+            dot(g, spr, p.x, p.y, (S.mass ? 70 : 150) * (1 + S.k * 0.5) * (1 + beat * 0.3), on * beam * (0.35 + beat * 0.6));
+            dot(g, soft, p.x, p.y, (S.mass ? 25 : 50) * (1 + beat * 0.5), on * beat);
+          });
+          motes.forEach(function (m) {
+            var a = (t - m.start) / m.life;
+            if (a <= 0 || a >= 1) return;
+            dot(g, a < 0.5 ? soft : spr, m.x + Math.sin(m.sway + a * 6) * 20, S.h - a * m.rise, m.size, hump(a) * 0.8);
+          });
+          g.fillStyle = '#ffffff'; g.shadowColor = S.color; g.shadowBlur = 12;
+          crosses.forEach(function (c) {
+            var a = (t - c.start) / 0.35;
+            if (a <= 0 || a >= 1) return;
+            var y = c.y - a * 70, s = c.size;
+            fade(g, hump(a));
+            g.fillRect(c.x - s / 2, y - s / 6, s, s / 3); g.fillRect(c.x - s / 6, y - s / 2, s / 3, s);
+          });
+          g.shadowBlur = 0;
+        };
+      },
+
+      // Лечащее слово: glowing words fly from the bard to the ally and burst into green light.
+      healword: function (S) {
+        var g = S.g, spots = targets(S, S.mass ? 6 : 1), flights = [];
+        var words = ['Жизнь', 'Свет', 'Сила', 'Исцеление', 'Дыхание', 'Надежда'];
+        var spr = glowSprite(S.color), soft = glowSprite('#eaffea');
+        if (!S.mass) spots[0] = { x: S.ox < S.cx ? S.w * 0.7 : S.w * 0.3, y: S.h * 0.4 };
+        spots.forEach(function (p, i) {
+          flights.push({ to: p, word: words[i % words.length], delay: i * 0.03,
+            mid: { x: (S.ox + p.x) / 2 + rnd(-0.2, 0.2) * S.w, y: Math.min(S.oy, p.y) - rnd(0.1, 0.3) * S.h } });
+        });
+        var from = { x: S.ox, y: S.oy };
+        var size = Math.round((S.mass ? 22 : 36) * (1 + S.k * 0.5) * (S.phone ? 0.8 : 1));
+        return function (t) {
+          var on = swell(t, 0.12, 0.75);
+          wash(S, rgba(S.rgb, 0.25), 'rgba(4,18,14,.62)', on * (0.3 + S.k * 0.3), S.ox, S.oy);
+          g.globalCompositeOperation = 'lighter';
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = 'italic 700 ' + size + 'px Georgia,serif';
+          flights.forEach(function (f) {
+            var u = clamp01((t - 0.06 - f.delay) / 0.32);
+            if (u > 0 && u < 1) {
+              for (var q = 0; q < 14; q++) {
+                var tu = u - q * 0.02;
+                if (tu < 0) break;
+                var tp = bezier(from, f.mid, f.to, tu);
+                dot(g, spr, tp.x, tp.y, 12 - q * 0.6, (1 - q / 14) * 0.8);
+              }
+              var p = bezier(from, f.mid, f.to, u);
+              fade(g, u < 0.85 ? 1 : (1 - u) / 0.15);
+              g.shadowColor = S.color; g.shadowBlur = 18; g.fillStyle = '#f2fff4';
+              g.fillText(f.word, p.x, p.y);
+              g.shadowBlur = 0;
+            }
+            var b = (t - 0.38 - f.delay) / 0.4;
+            if (b > 0 && b < 1) {
+              var R = (S.mass ? 90 : 190) * (1 + S.k * 0.6);
+              fade(g, (1 - b) * 0.9); g.strokeStyle = S.color; g.lineWidth = 3 + (1 - b) * 6;
+              g.beginPath(); g.arc(f.to.x, f.to.y, R * (1 - Math.pow(1 - b, 3)), 0, Math.PI * 2); g.stroke();
+              dot(g, spr, f.to.x, f.to.y, R * 0.8, (1 - b) * 0.7);
+              dot(g, soft, f.to.x, f.to.y, R * 0.3, 1 - b);
+              for (var s = 0; s < 10; s++) {
+                var an = s / 10 * Math.PI * 2 + f.delay * 20;
+                dot(g, soft, f.to.x + Math.cos(an) * R * b * 0.9, f.to.y + Math.sin(an) * R * b * 0.9 - b * 30, 7, 1 - b);
+              }
+            }
+          });
+        };
+      },
+
+      // Малое восстановление: vines grow in from the edges, leaves unfold, flowers open, petals fall.
+      sprout: function (S) {
+        var g = S.g, vines = [], petals = [];
+        var count = Math.round((4 + S.tier) * (S.phone ? 0.7 : 1));
+        for (var i = 0; i < count; i++) {
+          var edge = i % 4, x, y, ang;
+          if (edge === 0) { x = rnd(0, 0.3) * S.w; y = S.h + 5; ang = -Math.PI / 2 + rnd(0, 0.6); }
+          else if (edge === 1) { x = rnd(0.7, 1) * S.w; y = S.h + 5; ang = -Math.PI / 2 - rnd(0, 0.6); }
+          else if (edge === 2) { x = -5; y = rnd(0.4, 0.95) * S.h; ang = -rnd(0.2, 0.8); }
+          else { x = S.w + 5; y = rnd(0.4, 0.95) * S.h; ang = -Math.PI + rnd(0.2, 0.8); }
+          var pts = [[x, y]], len = Math.min(S.w, S.h) * rnd(0.5, 0.9) * (0.6 + S.k * 0.6), curl = rnd(-0.06, 0.06);
+          for (var s = 0; s < len / 14; s++) {
+            ang += curl + rnd(-0.12, 0.12);
+            x += Math.cos(ang) * 14; y += Math.sin(ang) * 14;
+            pts.push([x, y]);
+          }
+          var leaves = [];
+          for (var l = 3; l < pts.length - 1; l += 3) leaves.push({ at: l, side: l % 2 ? 1 : -1, size: rnd(7, 13) * (1 + S.k * 0.4) });
+          vines.push({ pts: pts, leaves: leaves, start: rnd(0, 0.15) });
+        }
+        for (var p = 0; p < Math.round(34 * S.more); p++) petals.push({ x: rnd(0, 1) * S.w, start: rnd(0.25, 0.7), spin: rnd(0, 6.28), size: rnd(4, 8) });
+        return function (t) {
+          var on = swell(t, 0.12, 0.78);
+          wash(S, rgba(S.rgb, 0.25), 'rgba(6,18,8,.72)', on * (0.35 + S.k * 0.3), S.cx, S.cy);
+          g.globalCompositeOperation = 'source-over'; g.lineCap = 'round'; g.lineJoin = 'round';
+          vines.forEach(function (v) {
+            var grow = clamp01((t - v.start) / 0.45), shown = Math.floor(grow * (v.pts.length - 1));
+            if (shown < 1) return;
+            fade(g, on); g.strokeStyle = '#2f6b2a'; g.lineWidth = 5 + S.k * 3; g.shadowColor = S.color; g.shadowBlur = 10;
+            g.beginPath(); g.moveTo(v.pts[0][0], v.pts[0][1]);
+            for (var q = 1; q <= shown; q++) g.lineTo(v.pts[q][0], v.pts[q][1]);
+            g.stroke();
+            g.shadowBlur = 0; g.strokeStyle = '#8fd17a'; g.lineWidth = 1.5; g.stroke();
+            v.leaves.forEach(function (leaf) {
+              if (leaf.at >= shown) return;
+              var a = v.pts[leaf.at], b = v.pts[leaf.at + 1];
+              var dir = Math.atan2(b[1] - a[1], b[0] - a[0]) + leaf.side, grown = Math.min(1, (shown - leaf.at) / 4);
+              g.save(); g.translate(a[0], a[1]); g.rotate(dir); g.scale(grown, grown);
+              g.fillStyle = '#5fb85a'; g.beginPath(); g.ellipse(leaf.size, 0, leaf.size, leaf.size * 0.45, 0, 0, Math.PI * 2); g.fill();
+              g.strokeStyle = '#c8f0b0'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(leaf.size * 1.8, 0); g.stroke();
+              g.restore();
+            });
+            var bloom = clamp01((t - v.start - 0.45) / 0.15);
+            if (S.tier >= 3 && bloom > 0) {
+              var tip = v.pts[v.pts.length - 1];
+              for (var k = 0; k < 5; k++) {
+                var an = k * 1.2566 + t * 2;
+                g.fillStyle = k % 2 ? '#ffd1e8' : '#ffe9a8';
+                g.beginPath(); g.ellipse(tip[0] + Math.cos(an) * 7 * bloom, tip[1] + Math.sin(an) * 7 * bloom, 7 * bloom, 4 * bloom, an, 0, Math.PI * 2); g.fill();
+              }
+              g.fillStyle = '#ffcf4a'; g.beginPath(); g.arc(tip[0], tip[1], 3.5 * bloom, 0, Math.PI * 2); g.fill();
+            }
+          });
+          petals.forEach(function (p) {
+            var a = (t - p.start) / 0.35;
+            if (a <= 0 || a >= 1) return;
+            g.save(); g.translate(p.x + Math.sin(p.spin + a * 5) * 30, -10 + a * S.h * 0.5); g.rotate(p.spin + a * 4);
+            fade(g, hump(a)); g.fillStyle = '#ffd1e8';
+            g.beginPath(); g.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2); g.fill();
+            g.restore();
+          });
+        };
+      },
+
+      // Полёт: gusts of wind sweep across the screen and feathers fly up.
+      flight: function (S) {
+        var g = S.g, streaks = [], feathers = [], lift = [], white = glowSprite('#ffffff');
+        for (var i = 0; i < Math.round(28 * S.more + 6); i++) {
+          streaks.push({ y: rnd(0, 1) * S.h, start: rnd(0, 0.7), len: rnd(0.2, 0.5) * S.w, curve: rnd(-40, 40), width: rnd(1, 3) });
+        }
+        for (var f = 0; f < Math.round((7 + S.tier * 2.5) * (S.phone ? 0.7 : 1)); f++) {
+          feathers.push({ x: rnd(0.05, 0.95) * S.w, start: rnd(0, 0.45), size: rnd(18, 34) * (1 + S.k * 0.5), spin: rnd(0, 6.28), sway: rnd(0.6, 1.4) });
+        }
+        for (var m = 0; m < Math.round(50 * S.more); m++) lift.push({ x: rnd(0, 1) * S.w, start: rnd(0, 0.7), size: rnd(2, 5) });
+        function feather(s) {
+          g.shadowColor = S.color; g.shadowBlur = 12;
+          g.beginPath(); g.moveTo(0, s); g.quadraticCurveTo(s * 0.55, s * 0.1, 0, -s); g.quadraticCurveTo(-s * 0.5, s * 0.05, 0, s); g.fill();
+          g.shadowBlur = 0;
+          g.beginPath(); g.moveTo(0, s * 1.25); g.lineTo(0, -s);
+          for (var b = -0.6; b < 0.9; b += 0.3) {
+            g.moveTo(0, b * s); g.lineTo(s * 0.35, b * s - s * 0.25);
+            g.moveTo(0, b * s); g.lineTo(-s * 0.32, b * s - s * 0.22);
+          }
+          g.stroke();
+        }
+        return function (t) {
+          var on = swell(t, 0.12, 0.75);
+          wash(S, rgba(S.rgb, 0.25), 'rgba(8,18,32,.62)', on * (0.3 + S.k * 0.3), S.cx, S.h);
+          g.globalCompositeOperation = 'lighter';
+          streaks.forEach(function (s) {
+            var a = (t - s.start) / 0.3;
+            if (a <= 0 || a >= 1) return;
+            var x = -s.len + a * (S.w + s.len * 2), grad = g.createLinearGradient(x, 0, x + s.len, 0);
+            grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(0.7, rgba(S.rgb, 0.7)); grad.addColorStop(1, 'rgba(255,255,255,.9)');
+            fade(g, hump(a)); g.strokeStyle = grad; g.lineWidth = s.width;
+            g.beginPath(); g.moveTo(x, s.y); g.quadraticCurveTo(x + s.len / 2, s.y + s.curve, x + s.len, s.y); g.stroke();
+          });
+          lift.forEach(function (m) {
+            var a = (t - m.start) / 0.3;
+            if (a > 0 && a < 1) dot(g, white, m.x, S.h - a * S.h * 0.7, m.size, hump(a) * 0.7);
+          });
+          g.globalCompositeOperation = 'source-over';
+          g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = rgba(S.rgb, 0.9); g.lineWidth = 1.2;
+          feathers.forEach(function (f) {
+            var a = (t - f.start) / (0.5 + S.k * 0.1);
+            if (a <= 0 || a >= 1) return;
+            g.save();
+            g.translate(f.x + Math.sin(a * 6 * f.sway + f.spin) * 60, S.h + 40 - a * (S.h + 120));
+            g.rotate(Math.sin(a * 5 + f.spin) * 0.7);
+            fade(g, hump(a) * 1.4); feather(f.size);
+            g.restore();
+          });
+        };
+      },
+
+      // Левитация: a column of light, anti-gravity rings rising through it, slow bubbles.
+      levitate: function (S) {
+        var g = S.g, orbs = [], rings = [], spr = glowSprite(S.color), white = glowSprite('#ffffff');
+        for (var i = 0; i < Math.round(40 * S.more + 6); i++) {
+          orbs.push({ x: S.cx + rnd(-1, 1) * S.w * 0.3, y: rnd(0.5, 1.1) * S.h, r: rnd(5, 16) * (1 + S.k * 0.4), start: rnd(0, 0.5), bob: rnd(0, 6.28) });
+        }
+        var ringCount = 4 + Math.floor(S.tier / 2);
+        for (var r = 0; r < ringCount; r++) rings.push(r / ringCount);
+        return function (t) {
+          var on = swell(t, 0.15, 0.75), cw = S.w * (S.phone ? 0.28 : 0.12) * (1 + S.k * 0.6);
+          wash(S, rgba(S.rgb, 0.3), 'rgba(6,16,26,.66)', on * (0.35 + S.k * 0.3), S.cx, S.h);
+          g.globalCompositeOperation = 'lighter';
+          var col = g.createLinearGradient(S.cx - cw, 0, S.cx + cw, 0);
+          col.addColorStop(0, rgba(S.rgb, 0)); col.addColorStop(0.5, rgba(S.rgb, 0.45)); col.addColorStop(1, rgba(S.rgb, 0));
+          fade(g, on); g.fillStyle = col; g.fillRect(S.cx - cw, 0, cw * 2, S.h);
+          rings.forEach(function (off) {
+            var a = (t * 1.3 + off) % 1, y = S.h - a * S.h * 0.85, rx = cw * 1.6 * (1 - a * 0.6);
+            fade(g, on * hump(a)); g.strokeStyle = '#ffffff'; g.lineWidth = 2.5;
+            g.beginPath(); g.ellipse(S.cx, y, rx, rx * 0.25, 0, 0, Math.PI * 2); g.stroke();
+            fade(g, on * hump(a) * 0.4); g.strokeStyle = S.color; g.lineWidth = 9; g.stroke();
+          });
+          g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.2;
+          orbs.forEach(function (o) {
+            var a = (t - o.start) / (1 - o.start);
+            if (a <= 0 || a >= 1) return;
+            var x = o.x + Math.sin(o.bob + a * 8) * 16, y = o.y - a * S.h * 0.5;
+            fade(g, hump(a) * 0.9); g.beginPath(); g.arc(x, y, o.r, 0, Math.PI * 2); g.stroke();
+            dot(g, white, x - o.r * 0.35, y - o.r * 0.35, o.r * 0.35, hump(a));
+            dot(g, spr, x, y, o.r * 1.4, hump(a) * 0.35);
+          });
+        };
+      },
+
+      // Невидимость: a shimmering front sweeps across; behind it the page turns to frosted glass
+      // and the scene dissolves into glitter.
+      veil: function (S) {
+        var g = S.g, dust = [], spr = glowSprite(S.color), white = glowSprite('#ffffff');
+        var glass = document.createElement('div');
+        glass.className = 'spell-epic-glass';
+        S.root.insertBefore(glass, S.canvas);
+        for (var i = 0; i < Math.round(240 * S.more); i++) dust.push({ x: rnd(0, 1) * S.w, y: rnd(0, 1) * S.h, size: rnd(1.5, 4.5), drift: rnd(-30, 30) });
+        return function (t) {
+          var on = swell(t, 0.2, 0.7), front = (t - 0.1) / 0.55 * (S.w + 200) - 100;
+          wash(S, rgba(S.rgb, 0.18), 'rgba(10,10,28,.55)', on * (0.25 + S.k * 0.3), S.cx, S.cy);
+          g.globalCompositeOperation = 'lighter';
+          dust.forEach(function (d) {
+            var behind = front - d.x;
+            if (behind < 0) return;
+            var a = 1 - behind / (S.w * 0.45);
+            if (a > 0) dot(g, a > 0.85 ? white : spr, d.x + d.drift * (1 - a), d.y - (1 - a) * 40, d.size * (1 + (1 - a) * 2), a * a);
+          });
+          var band = g.createLinearGradient(front - 140, 0, front + 30, 0);
+          band.addColorStop(0, rgba(S.rgb, 0)); band.addColorStop(0.8, rgba(S.rgb, 0.4)); band.addColorStop(1, 'rgba(255,255,255,0)');
+          fade(g, on); g.fillStyle = band; g.fillRect(front - 140, 0, 170, S.h);
+        };
+      },
+
+      // Маскировка: a harlequin pattern flips over the screen while a mask turns comedy <-> tragedy.
+      mask: function (S) {
+        var g = S.g, cells = [], size = Math.max(46, Math.min(S.w, S.h) / (6 + S.tier * 0.6)), maxD = Math.hypot(S.w, S.h);
+        for (var row = 0, y = -size; y < S.h + size; y += size / 2, row++) {
+          for (var x = (row % 2) * size / 2 - size; x < S.w + size; x += size) {
+            cells.push({ x: x, y: y, dark: row % 2, delay: Math.hypot(x - S.ox, y - S.oy) / maxD * 0.35 });
+          }
+        }
+        var R = Math.min(S.w, S.h) * (0.13 + S.k * 0.07);
+        function drawMask(happy, sx, alpha) {
+          g.save(); g.translate(S.cx, S.cy); g.scale(Math.max(0.03, sx), 1); fade(g, alpha);
+          g.shadowColor = S.color; g.shadowBlur = 30;
+          g.beginPath(); g.moveTo(-R * 0.85, -R * 0.55); g.quadraticCurveTo(0, -R * 1.05, R * 0.85, -R * 0.55);
+          g.quadraticCurveTo(R * 0.9, R * 0.5, 0, R); g.quadraticCurveTo(-R * 0.9, R * 0.5, -R * 0.85, -R * 0.55); g.closePath();
+          g.fillStyle = '#fbf3e4'; g.fill(); g.shadowBlur = 0; g.strokeStyle = '#d9a84a'; g.lineWidth = 3; g.stroke();
+          g.fillStyle = '#1b1024';
+          [-1, 1].forEach(function (s) {
+            g.beginPath(); g.ellipse(s * R * 0.35, -R * 0.2, R * 0.2, R * 0.1, s * (happy ? -0.25 : 0.25), 0, Math.PI * 2); g.fill();
+          });
+          g.beginPath();
+          if (happy) { g.moveTo(-R * 0.4, R * 0.3); g.quadraticCurveTo(0, R * 0.75, R * 0.4, R * 0.3); g.quadraticCurveTo(0, R * 0.5, -R * 0.4, R * 0.3); }
+          else { g.moveTo(-R * 0.4, R * 0.6); g.quadraticCurveTo(0, R * 0.15, R * 0.4, R * 0.6); g.quadraticCurveTo(0, R * 0.35, -R * 0.4, R * 0.6); }
+          g.fill();
+          g.restore();
+        }
+        return function (t) {
+          var on = swell(t, 0.1, 0.8);
+          wash(S, 'rgba(40,10,40,.3)', 'rgba(10,4,14,.78)', on * (0.3 + S.k * 0.3), S.cx, S.cy);
+          g.globalCompositeOperation = 'source-over'; g.lineWidth = 1;
+          cells.forEach(function (c) {
+            var a = (t - 0.05 - c.delay) / 0.45;
+            if (a <= 0 || a >= 1) return;
+            var sx = a < 0.25 ? Math.sin(a / 0.25 * Math.PI / 2) : a > 0.7 ? Math.cos((a - 0.7) / 0.3 * Math.PI / 2) : 1;
+            fade(g, 0.5 + S.k * 0.3);
+            g.fillStyle = c.dark ? 'rgba(30,10,40,.92)' : rgba(S.rgb, 0.85);
+            g.beginPath(); g.moveTo(c.x, c.y - size / 2); g.lineTo(c.x + sx * size / 2, c.y);
+            g.lineTo(c.x, c.y + size / 2); g.lineTo(c.x - sx * size / 2, c.y); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(255,215,120,.8)'; g.stroke();
+          });
+          var spin = Math.cos(t * Math.PI * (3 + S.k * 2));
+          drawMask(spin > 0, Math.abs(spin), hump(clamp01((t - 0.05) / 0.85)) * 1.3);
+        };
+      },
+
+      // Искусная острота: insults and laughter burst out of the bard in sound waves.
+      mockery: function (S) {
+        var g = S.g, bits = [], glyphs = ['!', '?!', '#@%', 'ХА!', '♪', '!!', '♫', 'ХА-ХА'];
+        for (var i = 0; i < Math.round(26 * S.more + S.tier * 3); i++) {
+          bits.push({ ch: glyphs[i % glyphs.length], ang: rnd(0, Math.PI * 2), dist: rnd(0.4, 1.1) * Math.hypot(S.w, S.h) * 0.5,
+            start: rnd(0, 0.5), size: rnd(22, 46) * (1 + S.k * 0.5) * (S.phone ? 0.8 : 1), wob: rnd(0, 6.28), spin: rnd(-1, 1) });
+        }
+        var waves = 4 + S.tier;
+        return function (t) {
+          var on = swell(t, 0.1, 0.75);
+          wash(S, rgba(S.rgb, 0.3), 'rgba(24,6,20,.68)', on * (0.3 + S.k * 0.3), S.ox, S.oy);
+          g.globalCompositeOperation = 'lighter';
+          for (var r = 0; r < waves; r++) {
+            var a = t * 1.6 - r * 0.12;
+            if (a < 0 || a > 1 || t > 0.85) continue;
+            fade(g, (1 - a) * 0.7 * on); g.strokeStyle = S.color; g.lineWidth = 3 + (1 - a) * 6;
+            g.beginPath(); g.arc(S.ox, S.oy, a * Math.hypot(S.w, S.h) * 0.6, 0, Math.PI * 2); g.stroke();
+          }
+          g.globalCompositeOperation = 'source-over'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          bits.forEach(function (n) {
+            var a = (t - n.start) / 0.45;
+            if (a <= 0 || a >= 1) return;
+            var d = (1 - Math.pow(1 - a, 2)) * n.dist;
+            g.save();
+            g.translate(S.ox + Math.cos(n.ang) * d + Math.sin(n.wob + a * 9) * 14, S.oy + Math.sin(n.ang) * d - a * 60);
+            g.rotate(Math.sin(a * 8 + n.wob) * 0.5 * n.spin);
+            fade(g, hump(a)); g.font = '900 ' + Math.round(n.size) + 'px "PT Sans Narrow",sans-serif';
+            g.shadowColor = S.color; g.shadowBlur = 16; g.fillStyle = '#ffffff'; g.fillText(n.ch, 0, 0);
+            g.restore();
+          });
+        };
+      },
+
+      // Отражения: the screen cracks like glass, shards fly, three mirror doubles slide apart.
+      mirrors: function (S) {
+        var g = S.g, cracks = [], shards = [], R = Math.hypot(S.w, S.h) * 0.6, rays = 9 + S.tier * 2;
+        for (var i = 0; i < rays; i++) {
+          var a = i / rays * Math.PI * 2 + rnd(-0.15, 0.15), pts = [[S.cx, S.cy]], r = 0;
+          while (r < R) { r += rnd(30, 80); a += rnd(-0.18, 0.18); pts.push([S.cx + Math.cos(a) * r, S.cy + Math.sin(a) * r]); }
+          cracks.push(pts);
+        }
+        for (var s = 0; s < Math.round(40 * S.more + S.tier * 5); s++) {
+          var sz = rnd(18, 60) * (1 + S.k * 0.6);
+          shards.push({ ang: rnd(0, 6.28), speed: rnd(0.3, 1) * R, spin: rnd(-6, 6), size: sz, rot: rnd(0, 6.28),
+            pts: [[rnd(-1, 1) * sz, rnd(-1, 1) * sz], [rnd(-1, 1) * sz, rnd(-1, 1) * sz], [rnd(-1, 1) * sz, rnd(-1, 1) * sz]] });
+        }
+        var pw = Math.min(S.w * 0.22, S.h * 0.28), ph = pw * 1.9;
+        return function (t) {
+          var on = swell(t, 0.1, 0.78);
+          wash(S, 'rgba(70,80,130,.4)', 'rgba(8,8,24,.85)', on * (0.4 + S.k * 0.3), S.cx, S.cy);
+          g.globalCompositeOperation = 'lighter';
+          var ct = Math.min(1, t / 0.22);
+          fade(g, (t < 0.3 ? 1 : 1 - (t - 0.3) / 0.2) * 0.9); g.strokeStyle = '#ffffff'; g.lineWidth = 1.5;
+          cracks.forEach(function (pts) {
+            var n = Math.max(1, Math.floor(ct * pts.length));
+            g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+            for (var q = 1; q < n; q++) g.lineTo(pts[q][0], pts[q][1]);
+            g.stroke();
+          });
+          var pt = clamp01((t - 0.22) / 0.3), ease = 1 - Math.pow(1 - pt, 3);
+          if (pt > 0) {
+            for (var k = -1; k <= 1; k++) {
+              var x = S.cx + k * ease * pw * 1.35 - pw / 2, y = S.cy - ph / 2, gp = (t * 2 + k * 0.2 + 1) % 1;
+              var glint = g.createLinearGradient(x, y, x + pw, y + ph);
+              glint.addColorStop(Math.max(0, gp - 0.15), rgba(S.rgb, 0.12));
+              glint.addColorStop(gp, 'rgba(255,255,255,.55)');
+              glint.addColorStop(Math.min(1, gp + 0.15), rgba(S.rgb, 0.12));
+              fade(g, on * (k ? 0.8 : 1)); g.fillStyle = glint; archPath(g, x, y, pw, ph); g.fill();
+              g.strokeStyle = '#e6ecff'; g.lineWidth = 2.5; g.stroke();
+            }
+          }
+          shards.forEach(function (sh) {
+            var a = (t - 0.18) / 0.6;
+            if (a <= 0 || a >= 1) return;
+            var d = (1 - Math.pow(1 - a, 2)) * sh.speed;
+            g.save();
+            g.translate(S.cx + Math.cos(sh.ang) * d, S.cy + Math.sin(sh.ang) * d + a * a * 120);
+            g.rotate(sh.rot + sh.spin * a);
+            fade(g, (1 - a) * 0.9);
+            var fill = g.createLinearGradient(-sh.size, -sh.size, sh.size, sh.size);
+            fill.addColorStop(0, 'rgba(255,255,255,.8)'); fill.addColorStop(1, rgba(S.rgb, 0.1)); g.fillStyle = fill;
+            g.beginPath(); g.moveTo(sh.pts[0][0], sh.pts[0][1]); g.lineTo(sh.pts[1][0], sh.pts[1][1]); g.lineTo(sh.pts[2][0], sh.pts[2][1]); g.closePath();
+            g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.stroke();
+            g.restore();
+          });
+        };
+      },
+
+      // Заимствованные знания: pages whirl around a golden glow, letters flow into it.
+      book: function (S) {
+        var g = S.g, pages = [], spr = glowSprite('#ffe7a0');
+        var letters = glyphRain(S, 'αβγδεζηθλμξπσφψωАБВГДЖЗИЛФЦЧШЭЮЯ✦', Math.round(60 * S.more + S.tier * 6), 'Georgia,serif');
+        for (var i = 0; i < Math.round(14 * S.more + S.tier * 2); i++) {
+          pages.push({ r0: rnd(0.05, 0.2), r1: rnd(0.25, 0.55), ang: rnd(0, 6.28), speed: rnd(1.5, 3) * (Math.random() < 0.5 ? -1 : 1),
+            size: rnd(26, 44) * (1 + S.k * 0.4), start: rnd(0, 0.3), flip: rnd(0, 6.28) });
+        }
+        return function (t) {
+          var on = swell(t, 0.12, 0.75), R = Math.min(S.w, S.h);
+          wash(S, 'rgba(120,90,30,.3)', 'rgba(16,10,4,.82)', on * (0.4 + S.k * 0.3), S.cx, S.cy);
+          g.globalCompositeOperation = 'lighter';
+          dot(g, spr, S.cx, S.cy, R * (0.2 + S.k * 0.2), on * 0.6);
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd77a';
+          letters.forEach(function (c) {
+            var a = (t - c.start) / 0.4;
+            if (a <= 0 || a >= 1) return;
+            fade(g, hump(a) * 0.9); g.font = '600 ' + c.size + 'px ' + c.font;
+            g.fillText(c.ch, c.x + (S.cx - c.x) * a * 0.6, c.y + (S.cy - c.y) * a * 0.6 - a * 40);
+          });
+          g.globalCompositeOperation = 'source-over';
+          pages.forEach(function (p) {
+            var a = (t - p.start) / (0.85 - p.start);
+            if (a <= 0 || a >= 1) return;
+            var rr = (p.r0 + (p.r1 - p.r0) * Math.sin(a * Math.PI)) * R, an = p.ang + p.speed * a * 3;
+            g.save(); g.translate(S.cx + Math.cos(an) * rr, S.cy + Math.sin(an) * rr * 0.7); g.rotate(an + Math.PI / 2);
+            g.scale(Math.cos(p.flip + a * 10), 1); fade(g, hump(a) * 1.5);
+            g.fillStyle = '#f6ecd2'; g.fillRect(-p.size * 0.4, -p.size * 0.5, p.size * 0.8, p.size);
+            g.strokeStyle = 'rgba(120,90,40,.6)'; g.lineWidth = 1; g.beginPath();
+            for (var ln = -0.35; ln < 0.4; ln += 0.12) { g.moveTo(-p.size * 0.3, ln * p.size); g.lineTo(p.size * 0.3, ln * p.size); }
+            g.stroke();
+            g.restore();
+          });
+        };
+      },
+
+      // Подмога: a honeycomb of force lights up in a wave from the caster, then a dome closes.
+      shield: function (S) {
+        var g = S.g, hex = Math.max(28, Math.min(S.w, S.h) / (10 + S.tier)), cells = [], maxD = Math.hypot(S.w, S.h);
+        var hw = hex * Math.sqrt(3), spr = glowSprite(S.color);
+        for (var row = 0, y = -hex; y < S.h + hex * 2; y += hex * 1.5, row++) {
+          for (var x = (row % 2 ? hw / 2 : 0) - hw; x < S.w + hw; x += hw) cells.push({ x: x, y: y, d: Math.hypot(x - S.ox, y - S.oy) / maxD });
+        }
+        function hexPath(x, y, r) {
+          g.beginPath();
+          for (var i = 0; i < 6; i++) {
+            var a = Math.PI / 6 + i * Math.PI / 3;
+            if (i) g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+          }
+          g.closePath();
+        }
+        return function (t) {
+          var on = swell(t, 0.1, 0.78), front = (t - 0.08) / 0.45;
+          wash(S, rgba(S.rgb, 0.25), 'rgba(4,16,20,.72)', on * (0.35 + S.k * 0.3), S.ox, S.oy);
+          g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.6;
+          cells.forEach(function (c) {
+            var since = front - c.d;
+            if (since < 0) return;
+            var glow = Math.max(0, 1 - since * 4);
+            hexPath(c.x, c.y, hex * 0.92);
+            fade(g, on * (0.35 + glow * 0.65)); g.strokeStyle = glow > 0.3 ? '#ffffff' : S.color; g.stroke();
+            if (glow > 0) { fade(g, glow * 0.35); g.fillStyle = S.color; g.fill(); }
+          });
+          var dome = clamp01((t - 0.3) / 0.25);
+          if (dome > 0) {
+            var R = Math.min(S.w, S.h) * (0.28 + S.k * 0.15) * (1 - Math.pow(1 - dome, 3));
+            fade(g, on); g.strokeStyle = '#ffffff'; g.lineWidth = 3 + S.k * 3;
+            g.beginPath(); g.arc(S.cx, S.cy, R, 0, Math.PI * 2); g.stroke();
+            dot(g, spr, S.cx, S.cy, R, on * 0.35);
+          }
+        };
+      },
+
+      // Туманный шаг: silver fog rolls in; the bard vanishes in a swirl and steps out elsewhere.
+      mist: function (S) {
+        var g = S.g, puffs = [], swirl = [], silver = glowSprite('#dfe9f5'), spr = glowSprite(S.color);
+        var dest = { x: S.w * (S.ox < S.cx ? rnd(0.6, 0.85) : rnd(0.15, 0.4)), y: S.h * rnd(0.25, 0.6) };
+        for (var i = 0; i < Math.round(18 * S.more + 6); i++) {
+          puffs.push({ x: rnd(-0.1, 1.1) * S.w, y: rnd(0, 1.1) * S.h, r: rnd(0.12, 0.3) * Math.max(S.w, S.h), drift: rnd(-60, 60), start: rnd(0, 0.25) });
+        }
+        for (var s = 0; s < Math.round(60 * S.more + 10); s++) swirl.push({ ang: rnd(0, 6.28), r: rnd(20, 120) * (1 + S.k), size: rnd(4, 10) });
+        return function (t) {
+          var on = swell(t, 0.2, 0.7);
+          wash(S, 'rgba(60,72,92,.5)', 'rgba(12,16,26,.82)', on * (0.4 + S.k * 0.25), S.cx, S.cy);
+          g.globalCompositeOperation = 'source-over';
+          puffs.forEach(function (p) {
+            var a = (t - p.start) / (1 - p.start);
+            if (a <= 0 || a >= 1) return;
+            var x = p.x + p.drift * a, grad = g.createRadialGradient(x, p.y, 0, x, p.y, p.r);
+            grad.addColorStop(0, 'rgba(225,234,244,.7)'); grad.addColorStop(1, 'rgba(225,234,244,0)');
+            fade(g, hump(a) * (0.5 + S.k * 0.4)); g.fillStyle = grad; g.fillRect(x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+          });
+          g.globalCompositeOperation = 'lighter';
+          var out = Math.min(1, t / 0.35), back = clamp01((t - 0.35) / 0.35);
+          swirl.forEach(function (p) {
+            var an = p.ang + t * 8;
+            if (out < 1) dot(g, silver, S.ox + Math.cos(an) * p.r * (1 - out), S.oy + Math.sin(an) * p.r * (1 - out), p.size, 1 - out);
+            if (back > 0 && back < 1) dot(g, silver, dest.x + Math.cos(-an) * p.r * back * 1.5, dest.y + Math.sin(-an) * p.r * back * 1.5, p.size, 1 - back);
+          });
+          if (back > 0 && back < 1) dot(g, spr, dest.x, dest.y, 140 * (1 + S.k) * back, (1 - back) * 0.9);
+        };
+      },
+
+      // Гипнотический узор: a rainbow spiral fills the screen and pulses.
+      spiral: function (S) {
+        var g = S.g, arms = 5 + Math.floor(S.tier / 2), R = Math.hypot(S.w, S.h) * 0.6, hue0 = rnd(0, 360);
+        var twist = (2 + S.k * 2) * Math.PI * 2 / R, rings = 6 + S.tier;
+        return function (t) {
+          var on = swell(t, 0.15, 0.75);
+          wash(S, 'rgba(60,20,90,.3)', 'rgba(8,4,18,.86)', on * (0.45 + S.k * 0.35), S.cx, S.cy);
+          g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+          var reach = R * Math.min(1, t / 0.35) * (0.5 + S.k * 0.5), rot = t * (4 + S.k * 4);
+          g.lineWidth = 6 + S.k * 10;
+          for (var a = 0; a < arms; a++) {
+            var base = a / arms * Math.PI * 2 + rot;
+            g.strokeStyle = 'hsl(' + Math.round((hue0 + a * 360 / arms + t * 400) % 360) + ',95%,62%)';
+            fade(g, on * 0.85); g.beginPath();
+            for (var r = 0; r < reach; r += 8) {
+              var an = base + r * twist;
+              if (r) g.lineTo(S.cx + Math.cos(an) * r, S.cy + Math.sin(an) * r); else g.moveTo(S.cx, S.cy);
+            }
+            g.stroke();
+          }
+          g.lineWidth = 3;
+          for (var k = 0; k < rings; k++) {
+            var rr = ((t * 1.2 + k / rings) % 1) * R;
+            fade(g, on * 0.35 * (1 - rr / R)); g.strokeStyle = 'hsl(' + Math.round((hue0 + 180 + rr * 0.5) % 360) + ',90%,70%)';
+            g.beginPath(); g.arc(S.cx, S.cy, rr, 0, Math.PI * 2); g.stroke();
+          }
+        };
+      },
+
+      // Послание: the message flies off as a comet trailing letters; an answer comes back.
+      message: function (S) {
+        var g = S.g, trail = [], spr = glowSprite(S.color), white = glowSprite('#ffffff'), gold = glowSprite('#ffe9a6');
+        var abc = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ', from = { x: S.ox, y: S.oy };
+        var end = { x: S.ox < S.cx ? S.w + 80 : -80, y: -80 }, mid = { x: S.cx, y: S.h * rnd(0.15, 0.35) };
+        for (var i = 0; i < 40; i++) trail.push({ u: i / 40, ch: abc.charAt(i % abc.length), off: rnd(-40, 40), size: Math.round(rnd(18, 32) * (S.phone ? 0.8 : 1)) });
+        return function (t) {
+          var on = swell(t, 0.1, 0.8), head = Math.min(1, t / 0.45);
+          wash(S, rgba(S.rgb, 0.25), 'rgba(6,10,26,.7)', on * (0.35 + S.k * 0.3), S.ox, S.oy);
+          g.globalCompositeOperation = 'lighter';
+          for (var r = 0; r < 3; r++) {
+            var a = t * 2 - r * 0.2;
+            if (a < 0 || a > 1) continue;
+            fade(g, (1 - a) * 0.6); g.strokeStyle = S.color; g.lineWidth = 2;
+            g.beginPath(); g.arc(S.ox, S.oy, a * 160, 0, Math.PI * 2); g.stroke();
+          }
+          for (var q = 0; q < 40; q++) {
+            var u = head - q * 0.012;
+            if (u < 0) break;
+            var p = bezier(from, mid, end, u);
+            dot(g, q < 3 ? white : spr, p.x, p.y, (40 - q * 0.8) * (1 + S.k * 0.5), (1 - q / 40) * on);
+          }
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e8f0ff';
+          trail.forEach(function (c) {
+            if (c.u > head) return;
+            var age = (head - c.u) * 3 + (t > 0.45 ? (t - 0.45) * 3 : 0);
+            if (age >= 1) return;
+            var p = bezier(from, mid, end, c.u);
+            fade(g, (1 - age) * 0.9); g.font = '600 ' + c.size + 'px Georgia,serif';
+            g.fillText(c.ch, p.x + c.off * age, p.y + c.off * 0.5 * age - age * 30);
+          });
+          if (S.tier >= 3) {
+            var back = (t - 0.5) / 0.4;
+            if (back > 0 && back < 1) {
+              for (var b = 0; b < 25; b++) {
+                var ub = 1 - back + b * 0.012;
+                if (ub > 1) break;
+                var pb = bezier(from, mid, end, ub);
+                dot(g, b < 2 ? white : gold, pb.x, pb.y, 18 - b * 0.5, 1 - b / 25);
+              }
+            }
+          }
+        };
+      },
+
+      // Переносящая дверь: a vortex tears open, sucks sparks in, a door of light stands inside.
+      portal: function (S) {
+        var g = S.g, motes = [], spr = glowSprite(S.color), white = glowSprite('#ffffff');
+        var R = Math.min(S.w, S.h) * (0.3 + S.k * 0.2);
+        for (var i = 0; i < Math.round(160 * S.more); i++) motes.push({ ang: rnd(0, 6.28), r: rnd(0.4, 2.2), speed: rnd(2, 5), size: rnd(3, 8), hot: Math.random() < 0.12 });
+        return function (t) {
+          var on = swell(t, 0.12, 0.78), open = clamp01((t - 0.1) / 0.3) * (t > 0.78 ? clamp01((1 - t) / 0.22) : 1);
+          wash(S, 'rgba(60,30,120,.35)', 'rgba(6,2,16,.9)', on * (0.5 + S.k * 0.3), S.cx, S.cy);
+          if (open > 0) {
+            g.globalCompositeOperation = 'source-over';
+            var core = g.createRadialGradient(S.cx, S.cy, 0, S.cx, S.cy, R * open);
+            core.addColorStop(0, 'rgba(0,0,0,.95)'); core.addColorStop(0.7, rgba(S.rgb, 0.5)); core.addColorStop(1, rgba(S.rgb, 0));
+            fade(g, 1); g.fillStyle = core; g.beginPath(); g.ellipse(S.cx, S.cy, R * open, R * open * 0.85, 0, 0, Math.PI * 2); g.fill();
+          }
+          g.globalCompositeOperation = 'lighter';
+          motes.forEach(function (m) {
+            var rr = R * m.r * (1 - ((t * m.speed * 0.3 + m.r) % 1) * 0.9), an = m.ang + t * m.speed * 3 + 40 / (rr + 20);
+            dot(g, m.hot ? white : spr, S.cx + Math.cos(an) * rr, S.cy + Math.sin(an) * rr * 0.85, m.size, on * Math.min(1, rr / R));
+          });
+          if (open > 0) {
+            fade(g, open); g.strokeStyle = '#ffffff'; g.lineWidth = 3 + S.k * 3;
+            g.beginPath(); g.ellipse(S.cx, S.cy, R * open, R * open * 0.85, t * 2, 0, Math.PI * 2); g.stroke();
+            fade(g, open * 0.5); g.strokeStyle = S.color; g.lineWidth = 10 + S.k * 8; g.stroke();
+            var dw = R * 0.5 * open, dh = R * 0.95 * open, light = g.createLinearGradient(0, S.cy - dh / 2, 0, S.cy + dh / 2);
+            light.addColorStop(0, 'rgba(255,255,255,.95)'); light.addColorStop(1, rgba(S.rgb, 0.4));
+            archPath(g, S.cx - dw / 2, S.cy - dh / 2, dw, dh);
+            fade(g, open * clamp01((t - 0.25) * 4)); g.fillStyle = light; g.fill();
+          }
+        };
+      },
+
+      // Благословение: golden rays from above, three halos for the three blessed, falling stars.
+      bless: function (S) {
+        var g = S.g, stars = [], falls = [], gold = glowSprite('#ffe08a'), white = glowSprite('#ffffff');
+        for (var i = 0; i < Math.round(70 * S.more); i++) stars.push({ x: rnd(0, 1) * S.w, y: rnd(0, 1) * S.h, size: rnd(6, 16) * (1 + S.k * 0.5), start: rnd(0, 0.6), tw: rnd(0, 6.28) });
+        for (var f = 0; f < 3 + S.tier * 2; f++) falls.push({ x: rnd(0.1, 1.2) * S.w, y: rnd(-0.3, 0.3) * S.h, start: rnd(0.05, 0.6), len: rnd(0.15, 0.3) * S.w });
+        var spread = S.phone ? S.w * 0.3 : S.w * 0.22, rays = 7 + S.tier;
+        function sparkle(x, y, s, a) {
+          fade(g, a); g.fillStyle = '#fff8dc'; g.beginPath(); g.moveTo(x, y - s);
+          g.quadraticCurveTo(x, y, x + s, y); g.quadraticCurveTo(x, y, x, y + s);
+          g.quadraticCurveTo(x, y, x - s, y); g.quadraticCurveTo(x, y, x, y - s); g.fill();
+        }
+        return function (t) {
+          var on = swell(t, 0.12, 0.75);
+          wash(S, 'rgba(120,95,30,.3)', 'rgba(14,10,24,.8)', on * (0.4 + S.k * 0.3), S.cx, 0);
+          g.globalCompositeOperation = 'lighter';
+          var down = g.createLinearGradient(0, 0, 0, S.h);
+          down.addColorStop(0, 'rgba(255,236,170,.55)'); down.addColorStop(1, 'rgba(255,220,120,0)');
+          for (var r = 0; r < rays; r++) {
+            var dx = ((r / (rays - 1)) - 0.5) * 1.6 * S.h + Math.sin(t * 2 + r) * 20;
+            fade(g, on * 0.45); g.fillStyle = down; g.beginPath();
+            g.moveTo(S.cx - 8, -20); g.lineTo(S.cx + 8, -20); g.lineTo(S.cx + dx + 40, S.h); g.lineTo(S.cx + dx - 40, S.h); g.closePath(); g.fill();
+          }
+          var halo = clamp01((t - 0.2) / 0.3);
+          if (halo > 0) {
+            for (var hh = -1; hh <= 1; hh++) {
+              var hx = S.cx + hh * spread, hy = S.cy - S.h * 0.05 + Math.sin(t * 6 + hh) * 6, hr = 60 * (1 + S.k * 0.5) * halo;
+              fade(g, on * halo); g.strokeStyle = '#ffe9a6'; g.lineWidth = 4 + S.k * 3;
+              g.beginPath(); g.ellipse(hx, hy, hr, hr * 0.27, 0, 0, Math.PI * 2); g.stroke();
+              dot(g, gold, hx, hy, 70 * (1 + S.k * 0.5), on * halo * 0.4);
+            }
+          }
+          stars.forEach(function (s) {
+            var a = (t - s.start) / 0.35;
+            if (a <= 0 || a >= 1) return;
+            var tw = hump(a) * (0.6 + 0.4 * Math.sin(s.tw + t * 30));
+            dot(g, gold, s.x, s.y, s.size * 1.6, tw * 0.5);
+            sparkle(s.x, s.y, s.size, tw);
+          });
+          falls.forEach(function (f) {
+            var a = (t - f.start) / 0.25;
+            if (a <= 0 || a >= 1) return;
+            var x = f.x - a * S.w * 0.5, y = f.y + a * S.h * 0.5, tail = g.createLinearGradient(x, y, x + f.len * 0.7, y - f.len * 0.7);
+            tail.addColorStop(0, 'rgba(255,255,255,.95)'); tail.addColorStop(1, 'rgba(255,220,140,0)');
+            fade(g, hump(a)); g.strokeStyle = tail; g.lineWidth = 3;
+            g.beginPath(); g.moveTo(x, y); g.lineTo(x + f.len * 0.7, y - f.len * 0.7); g.stroke();
+            dot(g, white, x, y, 10, hump(a));
+          });
+        };
+      },
+
+      // Свет: the only scene that BRIGHTENS the page - a warm sun with turning rays and a lens flare.
+      light: function (S) {
+        var g = S.g, warm = glowSprite('#fff2c0'), flares = [], lx = S.cx, ly = S.h * 0.38;
+        for (var i = 0; i < 6; i++) flares.push({ u: rnd(0.3, 1.6), r: rnd(12, 60), sprite: glowSprite(i % 2 ? '#a8d8ff' : '#ffd38a') });
+        return function (t) {
+          var on = swell(t, 0.15, 0.7), grow = 1 - Math.pow(1 - clamp01(t / 0.35), 3);
+          var R = Math.max(S.w, S.h) * (0.35 + S.k * 0.25) * grow;
+          g.globalCompositeOperation = 'lighter';
+          if (R > 1) {
+            var grad = g.createRadialGradient(lx, ly, 0, lx, ly, R);
+            grad.addColorStop(0, 'rgba(255,248,220,.9)'); grad.addColorStop(0.3, 'rgba(255,230,160,.45)'); grad.addColorStop(1, 'rgba(255,220,140,0)');
+            fade(g, on); g.fillStyle = grad; g.fillRect(0, 0, S.w, S.h);
+          }
+          g.strokeStyle = '#fff4cf'; g.lineWidth = 16;
+          for (var r = 0; r < 12; r++) {
+            var an = r / 12 * Math.PI * 2 + t * 0.8;
+            fade(g, on * 0.22); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + Math.cos(an) * R * 1.2, ly + Math.sin(an) * R * 1.2); g.stroke();
+          }
+          dot(g, warm, lx, ly, 90 * (1 + S.k) * grow, on);
+          var vx = S.cx - lx + S.w * 0.15, vy = S.h * 0.95 - ly;
+          flares.forEach(function (f) { dot(g, f.sprite, lx + vx * f.u, ly + vy * f.u, f.r * (1 + S.k * 0.5), on * 0.45 * grow); });
+        };
+      }
+    };
+    scenes['heal-mass'] = function (S) { S.mass = true; return scenes.heal(S); };
+    scenes['healword-mass'] = function (S) { S.mass = true; return scenes.healword(S); };
+
+    function playEpic(sceneName, color, level, name, origin) {
       stopEpic();
       var tier = Math.max(0, Math.min(9, level));
-      var duration = 1400 + tier * 180;
-      var w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2;
-      var phone = w < 760;
+      var duration = 1500 + tier * 180;
+      var w = innerWidth, h = innerHeight, phone = w < 760;
       var root = document.createElement('div');
       root.className = 'spell-epic';
+      root.dataset.scene = scenes[sceneName] ? sceneName : 'bless';
       root.dataset.tier = String(tier);
       root.style.setProperty('--fx-color', color);
       root.style.setProperty('--epic-ms', duration + 'ms');
-      root.style.setProperty('--epic-dim', (0.16 + tier * 0.075).toFixed(3));
-      root.style.setProperty('--epic-size', Math.round(Math.min(w, h) * Math.min(0.95, 0.42 + tier * 0.06)) + 'px');
-      root.style.setProperty('--epic-font', Math.round(Math.min(72, 24 + tier * 6) * (phone ? 0.72 : 1)) + 'px');
-      var html = '<div class="spell-epic-dim"></div>';
-      if (tier >= 3) html += '<div class="spell-epic-rays"></div>';
-      if (tier >= 2) html += '<svg class="spell-epic-circle" viewBox="-100 -100 200 200" aria-hidden="true">' + runeCircle(tier) + '</svg>';
-      html += '<canvas class="spell-epic-canvas"></canvas>';
-      html += '<div class="spell-epic-glyph"><svg viewBox="0 0 24 24" aria-hidden="true">' + svg + '</svg></div>';
-      if (name) html += '<div class="spell-epic-name"></div>';
-      if (tier >= 5) html += '<div class="spell-epic-flash"></div>';
-      root.innerHTML = html;
-      if (name) root.querySelector('.spell-epic-name').textContent = name;
+      root.style.setProperty('--epic-font', Math.round(Math.min(64, 24 + tier * 5) * (phone ? 0.72 : 1)) + 'px');
+      var canvas = document.createElement('canvas');
+      canvas.className = 'spell-epic-canvas';
+      root.appendChild(canvas);
+      if (name) {
+        var caption = document.createElement('div');
+        caption.className = 'spell-epic-name';
+        caption.textContent = name;
+        root.appendChild(caption);
+      }
       layer.appendChild(root);
-
-      var canvas = root.querySelector('canvas');
-      var dpr = Math.min(2, devicePixelRatio || 1);
+      var dpr = Math.min(phone ? 1.5 : 2, devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       var g = canvas.getContext('2d');
+      var hex = /^#[0-9a-f]{6}$/i.test(color) ? parseInt(color.slice(1), 16) : 0x7f83ca;
+      var S = { g: g, root: root, canvas: canvas, w: w, h: h, cx: w / 2, cy: h / 2, ox: origin.x, oy: origin.y,
+        tier: tier, k: tier / 9, more: (0.5 + tier / 9) * (phone ? 0.6 : 1), phone: phone, color: color,
+        rgb: [hex >> 16 & 255, hex >> 8 & 255, hex & 255] };
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var sprites = [glowSprite(color), glowSprite('#fff1c4')];
-      var count = Math.round((50 + tier * 55) * (phone ? 0.6 : 1));
-      var reach = Math.hypot(w, h) * (0.3 + tier * 0.07);
-      var streamCount = Math.round(count * 0.3);
-      var parts = [];
-      for (var i = 0; i < count; i++) {
-        var stream = i < streamCount;
-        parts.push({
-          stream: stream,
-          delay: stream ? Math.random() * 0.12 : 0.16 + Math.random() * 0.06,
-          angle: Math.random() * Math.PI * 2,
-          speed: reach * (0.35 + Math.random() * 0.75),
-          spin: tier >= 4 ? (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random()) : 0,
-          size: (3 + Math.random() * 6) * (1 + tier * 0.12),
-          sprite: sprites[Math.random() < 0.7 ? 0 : 1],
-          life: 0.45 + Math.random() * 0.45,
-          bend: (Math.random() - 0.5) * 0.7
-        });
-      }
-      var rings = 1 + Math.floor(tier / 2);
+      var draw = scenes[root.dataset.scene](S);
       var start = performance.now();
       function frame(now) {
         if (!epic || epic.root !== root) return;
-        var t = (now - start) / duration;
+        // rAF stamps the frame START, which can precede `start`: never hand a scene t < 0
+        // (a negative radius makes canvas throw).
+        var t = Math.max(0, (now - start) / duration);
         if (t >= 1) { stopEpic(); return; }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0;
         g.clearRect(0, 0, w, h);
-        g.globalCompositeOperation = 'lighter';
-        for (var r = 0; r < rings; r++) {
-          var local = (t - 0.17 - r * 0.07) / 0.55;
-          if (local <= 0 || local >= 1) continue;
-          var eased = 1 - Math.pow(1 - local, 3);
-          g.globalAlpha = (1 - local) * 0.75;
-          g.strokeStyle = color;
-          g.lineWidth = (2 + tier * 0.8) * (1 - local) + 0.5;
-          g.beginPath();
-          g.arc(cx, cy, eased * reach * 1.05, 0, Math.PI * 2);
-          g.stroke();
-        }
-        for (var j = 0; j < parts.length; j++) {
-          var p = parts[j], x, y, alpha, size;
-          if (p.stream) {
-            var s = (t - p.delay) / 0.22;
-            if (s <= 0 || s >= 1) continue;
-            var e = s * s * (3 - 2 * s);
-            var mx = (origin.x + cx) / 2 - (cy - origin.y) * p.bend;
-            var my = (origin.y + cy) / 2 + (cx - origin.x) * p.bend;
-            x = (1 - e) * (1 - e) * origin.x + 2 * (1 - e) * e * mx + e * e * cx;
-            y = (1 - e) * (1 - e) * origin.y + 2 * (1 - e) * e * my + e * e * cy;
-            alpha = Math.sin(Math.PI * s);
-            size = p.size * 0.8;
-          } else {
-            var b = (t - p.delay) / p.life;
-            if (b <= 0 || b >= 1) continue;
-            var out = 1 - Math.pow(1 - b, 3);
-            var a = p.angle + p.spin * b * 1.4;
-            x = cx + Math.cos(a) * out * p.speed;
-            y = cy + Math.sin(a) * out * p.speed + b * b * 26;
-            alpha = Math.pow(1 - b, 1.4);
-            size = p.size * (1 - 0.5 * b);
+        draw(t);
+        if (tier >= 5) {
+          var hit = clamp01(1 - Math.abs(t - 0.16) / 0.05);
+          if (hit > 0) {
+            g.globalCompositeOperation = 'lighter'; fade(g, hit * (0.18 + (tier - 5) * 0.06));
+            g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
           }
-          g.globalAlpha = alpha;
-          g.drawImage(p.sprite, x - size, y - size, size * 2, size * 2);
         }
         epic.frame = requestAnimationFrame(frame);
       }
@@ -6294,7 +7084,7 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
       // Only SPENDING goes full screen: giving a slot back (amount +1) did nothing worth a
       // show, so it keeps the ordinary burst (owner, 2026-12-10).
       if (mode === 'epic' && (detail.kind === 'spell' || (detail.kind === 'slot' && !(Number(detail.amount) > 0)))) {
-        playEpic(profile[0], artwork.svg, level,
+        playEpic(epicScenes[key] || 'bless', (profiles[key] || profile)[0], level,
           detail.kind === 'spell' && typeof detail.name === 'string' ? detail.name : '',
           { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
       }
