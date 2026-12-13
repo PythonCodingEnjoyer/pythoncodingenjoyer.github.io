@@ -7427,6 +7427,372 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
         if (flash) { g.globalCompositeOperation = 'lighter'; fade(g, flash * 0.35); g.fillStyle = '#ff3030'; g.fillRect(0, 0, S.w, S.h); }
       };
     };
+    // ---- the second batch of big moments (owner 2026-12-13, «да!!!» to all eight) ----
+    function bigText(g, text, x, y, size, fill, glow, alpha) {
+      if (!(alpha > 0)) return;
+      g.save();
+      g.globalCompositeOperation = 'source-over'; fade(g, alpha);
+      g.font = '700 ' + Math.round(size) + 'px "PT Sans", Arial, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = glow; g.shadowBlur = size * 0.35;
+      g.fillStyle = fill; g.fillText(text, x, y);
+      g.shadowBlur = 0; g.lineWidth = Math.max(1, size / 40); g.strokeStyle = 'rgba(255,255,255,.55)';
+      g.strokeText(text, x, y);
+      g.restore();
+    }
+    function sparkBurst(count, speed) {
+      var list = [];
+      for (var i = 0; i < count; i++) {
+        var a = rnd(0, 6.283), v = rnd(0.3, 1) * speed;
+        list.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: rnd(3, 8) });
+      }
+      return list;
+    }
+    function drawBurst(g, sprite, list, x, y, u, gravity) {
+      if (u <= 0 || u >= 1) return;
+      var e = 1 - Math.pow(1 - u, 2);
+      list.forEach(function (p) {
+        dot(g, sprite, x + p.vx * e, y + p.vy * e + u * u * gravity, p.size * (1 - u * 0.5), 1 - u);
+      });
+    }
+    // New level: a pillar of light, rings climbing it, the level number growing out of the glow.
+    scenes.levelup = function (S) {
+      var g = S.g, gold = glowSprite('#ffd36a'), white = glowSprite('#fffbe8'), motes = [], bursts = [];
+      var lvl = String(S.label || '');
+      for (var i = 0; i < Math.round(140 * S.more + 40); i++) {
+        motes.push({ x: S.cx + rnd(-1, 1) * S.w * 0.12, start: rnd(0, 0.7), v: rnd(0.5, 1.1) * S.h, size: rnd(4, 12) });
+      }
+      for (var b = 0; b < 5; b++) {
+        bursts.push({ x: rnd(0.15, 0.85) * S.w, y: rnd(0.15, 0.5) * S.h, at: 0.35 + b * 0.09,
+          list: sparkBurst(Math.round(40 * S.more + 10), Math.min(S.w, S.h) * 0.22) });
+      }
+      var size = Math.min(S.w, S.h) * (S.phone ? 0.42 : 0.36);
+      return function (t) {
+        var on = swell(t, 0.1, 0.8), num = clamp01((t - 0.2) / 0.25);
+        wash(S, 'rgba(40,30,6,.8)', 'rgba(6,4,1,.96)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        var beam = g.createLinearGradient(S.cx - S.w * 0.14, 0, S.cx + S.w * 0.14, 0);
+        beam.addColorStop(0, 'rgba(255,210,100,0)'); beam.addColorStop(0.5, 'rgba(255,230,160,.75)'); beam.addColorStop(1, 'rgba(255,210,100,0)');
+        fade(g, on * (0.6 + 0.2 * Math.sin(t * 20))); g.fillStyle = beam; g.fillRect(S.cx - S.w * 0.14, 0, S.w * 0.28, S.h);
+        for (var r = 0; r < 4; r++) {
+          var u = ((t * 1.6 + r / 4) % 1);
+          fade(g, on * hump(u) * 0.8); g.strokeStyle = '#ffe08a'; g.lineWidth = 3;
+          g.beginPath(); g.ellipse(S.cx, S.h * (1 - u), S.w * 0.13, S.w * 0.03, 0, 0, Math.PI * 2); g.stroke();
+        }
+        motes.forEach(function (p) {
+          var a = (t - p.start) / 0.35;
+          if (a > 0 && a < 1) dot(g, gold, p.x, S.h - a * p.v, p.size, hump(a) * on);
+        });
+        bursts.forEach(function (bu) { drawBurst(g, gold, bu.list, bu.x, bu.y, (t - bu.at) / 0.35, S.h * 0.15); });
+        dot(g, white, S.cx, S.cy, size * 1.3 * num, on * 0.55);
+        var grow = 0.6 + 0.4 * (1 - Math.pow(1 - num, 3)) + (num >= 1 ? 0.03 * Math.sin(t * 16) : 0);
+        bigText(g, lvl, S.cx, S.cy, size * grow, '#fff3c4', '#ffb21a', on * num);
+      };
+    };
+    // Long rest: night falls, a moon rises, stars come out, a shooting star crosses.
+    scenes.night = function (S) {
+      var g = S.g, starGlow = glowSprite('#dfe6ff'), moonGlow = glowSprite('#c9d6ff'), stars = [];
+      for (var i = 0; i < Math.round(160 * S.more + 40); i++) {
+        stars.push({ x: rnd(0, 1) * S.w, y: rnd(0, 0.75) * S.h, size: rnd(1.5, 4), tw: rnd(0, 6.28), at: rnd(0.05, 0.5) });
+      }
+      var mr = Math.min(S.w, S.h) * (S.phone ? 0.13 : 0.1);
+      return function (t) {
+        var on = swell(t, 0.15, 0.82);
+        g.globalCompositeOperation = 'source-over';
+        var sky = g.createLinearGradient(0, 0, 0, S.h);
+        sky.addColorStop(0, 'rgba(6,10,34,.97)'); sky.addColorStop(1, 'rgba(24,30,70,.9)');
+        fade(g, on); g.fillStyle = sky; g.fillRect(0, 0, S.w, S.h);
+        g.globalCompositeOperation = 'lighter';
+        stars.forEach(function (s) {
+          var a = clamp01((t - s.at) / 0.15) * (0.6 + 0.4 * Math.sin(s.tw + t * 14));
+          dot(g, starGlow, s.x, s.y, s.size * 2.2, a * on);
+        });
+        var rise = 1 - Math.pow(1 - clamp01(t / 0.55), 2), mx = S.w * 0.68, my = S.h * (0.85 - rise * 0.6);
+        dot(g, moonGlow, mx, my, mr * 3.2, on * 0.5);
+        g.globalCompositeOperation = 'source-over'; fade(g, on);
+        g.fillStyle = '#f4f1e4'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(10,14,40,.96)'; g.beginPath(); g.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.9, 0, Math.PI * 2); g.fill();
+        var sh = clamp01((t - 0.45) / 0.18);
+        if (sh > 0 && sh < 1) {
+          var sx = S.w * (0.1 + sh * 0.5), sy = S.h * (0.12 + sh * 0.22);
+          g.globalCompositeOperation = 'lighter'; fade(g, hump(sh) * on);
+          var tail = g.createLinearGradient(sx - S.w * 0.12, sy - S.h * 0.05, sx, sy);
+          tail.addColorStop(0, 'rgba(255,255,255,0)'); tail.addColorStop(1, 'rgba(255,255,255,.9)');
+          g.strokeStyle = tail; g.lineWidth = 2.5;
+          g.beginPath(); g.moveTo(sx - S.w * 0.12, sy - S.h * 0.05); g.lineTo(sx, sy); g.stroke();
+          dot(g, starGlow, sx, sy, 8, hump(sh) * on);
+        }
+      };
+    };
+    // Short rest: dusk, a campfire burns at the bottom, sparks fly up, the glow breathes.
+    scenes.campfire = function (S) {
+      var g = S.g, flame = [glowSprite('#fff1a8'), glowSprite('#ff9a2e'), glowSprite('#d8401f')], sparks = [];
+      var fx = S.cx, fy = S.h * 0.78, fw = Math.min(S.w, S.h) * (S.phone ? 0.2 : 0.14);
+      for (var i = 0; i < Math.round(60 * S.more + 20); i++) {
+        sparks.push({ start: rnd(0, 0.85), life: rnd(0.15, 0.3), dx: rnd(-1, 1) * fw, rise: rnd(0.25, 0.6) * S.h, wob: rnd(0, 6.28) });
+      }
+      return function (t) {
+        var on = swell(t, 0.12, 0.8), breath = 0.85 + 0.15 * Math.sin(t * 25) * Math.sin(t * 9);
+        wash(S, 'rgba(90,40,10,.4)', 'rgba(10,5,2,.94)', on * 0.7, fx, fy);
+        g.globalCompositeOperation = 'lighter';
+        dot(g, flame[1], fx, fy, fw * 4 * breath, on * 0.45);
+        g.globalCompositeOperation = 'source-over'; fade(g, on);
+        g.strokeStyle = '#4a2a14'; g.lineWidth = fw * 0.16; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(fx - fw, fy + fw * 0.35); g.lineTo(fx + fw, fy + fw * 0.05);
+        g.moveTo(fx + fw, fy + fw * 0.35); g.lineTo(fx - fw, fy + fw * 0.05); g.stroke();
+        g.globalCompositeOperation = 'lighter';
+        for (var k = 0; k < 26; k++) {
+          var ph = (t * 3.2 + k / 26) % 1, x = fx + Math.sin(k * 2.3 + t * 12) * fw * 0.45 * (1 - ph);
+          dot(g, flame[ph < 0.3 ? 0 : ph < 0.65 ? 1 : 2], x, fy - ph * fw * 2.4, fw * 0.55 * (1 - ph * 0.7), on * (1 - ph));
+        }
+        sparks.forEach(function (p) {
+          var a = (t - p.start) / p.life;
+          if (a > 0 && a < 1) dot(g, flame[0], fx + p.dx * a + Math.sin(p.wob + a * 9) * 10, fy - a * p.rise, 3, (1 - a) * on);
+        });
+      };
+    };
+    // Bardic inspiration handed to an ally: golden notes arc up from below and land on his name.
+    scenes.note = function (S) {
+      var g = S.g, gold = glowSprite('#ffd36a'), notes = [], glyphs = ['♪', '♫', '♩', '♬'];
+      var n = S.phone ? 5 : 7, hit = sparkBurst(Math.round(40 * S.more + 16), Math.min(S.w, S.h) * 0.16);
+      for (var i = 0; i < n; i++) {
+        var a = { x: S.w * rnd(0.2, 0.8), y: S.h + 30 }, m = { x: S.w * rnd(0.1, 0.9), y: S.h * rnd(0.05, 0.35) };
+        notes.push({ a: a, m: m, at: i * 0.05, ch: glyphs[i % 4], size: (S.phone ? 34 : 46) * rnd(0.8, 1.2) });
+      }
+      return function (t) {
+        var on = swell(t, 0.1, 0.8), target = { x: S.ox, y: S.oy };
+        wash(S, 'rgba(60,44,8,.7)', 'rgba(10,7,2,.94)', on * 0.78, S.ox, S.oy);
+        g.globalCompositeOperation = 'lighter';
+        notes.forEach(function (p) {
+          var u = clamp01((t - p.at) / 0.5);
+          if (u <= 0 || u >= 1) return;
+          var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, pos = bezier(p.a, p.m, target, e);
+          for (var k = 1; k < 6; k++) {
+            var back = bezier(p.a, p.m, target, Math.max(0, e - k * 0.03));
+            dot(g, gold, back.x, back.y, 6 - k, (1 - k / 6) * 0.6 * on);
+          }
+          bigText(g, p.ch, pos.x, pos.y, p.size * (1 - u * 0.4), '#ffe28a', '#ffb21a', on);
+        });
+        var land = (t - 0.55) / 0.35;
+        g.globalCompositeOperation = 'lighter';
+        if (land > 0 && land < 1) {
+          drawBurst(g, gold, hit, target.x, target.y, land, 0);
+          fade(g, (1 - land) * on); g.strokeStyle = '#ffe28a'; g.lineWidth = 3;
+          g.beginPath(); g.arc(target.x, target.y, 10 + land * Math.min(S.w, S.h) * 0.12, 0, Math.PI * 2); g.stroke();
+        }
+        dot(g, gold, target.x, target.y, 26, on * clamp01((t - 0.5) / 0.1) * 0.8);
+      };
+    };
+    // A heart trace shared by the 0 HP and death-save scenes.
+    function heartTrace(g, S, t, color, beats, alpha) {
+      var y0 = S.cy + Math.min(S.w, S.h) * 0.22, step = S.w / 40;
+      g.save(); g.globalCompositeOperation = 'lighter'; fade(g, alpha);
+      g.strokeStyle = color; g.lineWidth = 3; g.lineJoin = 'round'; g.shadowColor = color; g.shadowBlur = 12;
+      g.beginPath();
+      var head = t * S.w * 1.2;
+      for (var x = 0; x <= Math.min(S.w, head); x += step / 4) {
+        var phase = (x / S.w) * beats % 1, y = y0;
+        if (beats > 0 && phase > 0.45 && phase < 0.55) {
+          var q = (phase - 0.45) / 0.1;
+          y -= (q < 0.3 ? q / 0.3 : q < 0.6 ? 1 - (q - 0.3) / 0.15 * 1.6 : -0.6 + (q - 0.6) / 0.4 * 0.6) * S.h * 0.12;
+        }
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke(); g.restore();
+    }
+    // 0 HP: the light closes in to black, a heart pulses slower and slower, the trace flattens.
+    scenes.down = function (S) {
+      var g = S.g, red = glowSprite('#d0202a');
+      return function (t) {
+        var on = swell(t, 0.08, 0.86), close = clamp01(t / 0.6);
+        g.globalCompositeOperation = 'source-over';
+        var r0 = Math.max(S.w, S.h) * (0.75 - close * 0.6);
+        var v = g.createRadialGradient(S.cx, S.cy, r0 * 0.2, S.cx, S.cy, Math.max(r0, 1));
+        v.addColorStop(0, 'rgba(0,0,0,.55)'); v.addColorStop(1, 'rgba(0,0,0,.98)');
+        fade(g, on); g.fillStyle = v; g.fillRect(-40, -40, S.w + 80, S.h + 80);
+        var beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * (6 - t * 4))), 8);
+        g.globalCompositeOperation = 'lighter';
+        dot(g, red, S.cx, S.cy, Math.min(S.w, S.h) * (0.16 + beat * 0.08), on * (0.35 + beat * 0.6) * (1 - t * 0.5));
+        heartTrace(g, S, t, '#ff3b3b', t < 0.6 ? 4 : 0, on * 0.9);
+      };
+    };
+    // A death save made: a warm flash and a heartbeat; three made: dawn, the danger is over.
+    scenes.lifesave = function (S) {
+      var g = S.g, warm = glowSprite('#fff0b0'), list = sparkBurst(Math.round(50 * S.more + 20), Math.min(S.w, S.h) * 0.35);
+      return function (t) {
+        var on = swell(t, 0.06, 0.78);
+        wash(S, 'rgba(50,36,8,.75)', 'rgba(8,6,2,.95)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        var flash = clamp01(1 - Math.abs(t - 0.12) / 0.1);
+        dot(g, warm, S.cx, S.cy, Math.min(S.w, S.h) * (0.25 + flash * 0.3), on * (0.4 + flash * 0.6));
+        drawBurst(g, warm, list, S.cx, S.cy, (t - 0.1) / 0.6, -S.h * 0.1);
+        heartTrace(g, S, t, '#ffe08a', 3, on * 0.85);
+      };
+    };
+    scenes.stable = function (S) {
+      var g = S.g, sun = glowSprite('#ffd98a'), motes = [];
+      for (var i = 0; i < Math.round(90 * S.more + 20); i++) motes.push({ x: rnd(0, 1) * S.w, at: rnd(0.1, 0.7), v: rnd(0.3, 0.7) * S.h, size: rnd(4, 10) });
+      return function (t) {
+        var on = swell(t, 0.1, 0.82), rise = 1 - Math.pow(1 - clamp01(t / 0.6), 2);
+        g.globalCompositeOperation = 'source-over';
+        var sky = g.createLinearGradient(0, 0, 0, S.h);
+        sky.addColorStop(0, 'rgba(30,24,60,.92)'); sky.addColorStop(0.65, 'rgba(160,70,50,.85)'); sky.addColorStop(1, 'rgba(255,170,80,.85)');
+        fade(g, on); g.fillStyle = sky; g.fillRect(0, 0, S.w, S.h);
+        g.globalCompositeOperation = 'lighter';
+        var sy = S.h * (1.05 - rise * 0.4), R = Math.min(S.w, S.h) * 0.16;
+        g.save(); g.translate(S.cx, sy); g.rotate(t * 0.4);
+        for (var k = 0; k < 18; k++) {
+          g.rotate(Math.PI / 9); fade(g, on * 0.22); g.fillStyle = '#ffd98a';
+          g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * 0.1, -R * 5); g.lineTo(R * 0.1, -R * 5); g.closePath(); g.fill();
+        }
+        g.restore();
+        dot(g, sun, S.cx, sy, R * 2.6, on);
+        motes.forEach(function (p) { var a = (t - p.at) / 0.35; if (a > 0 && a < 1) dot(g, sun, p.x, S.h - a * p.v, p.size, hump(a) * on); });
+      };
+    };
+    // A death save failed: the room goes dark and a skull looms up; the third failure is red.
+    scenes.skull = function (S) {
+      var g = S.g, dark = S.tier >= 4, glow = glowSprite(dark ? '#c0141e' : '#8c8c9a');
+      var R = Math.min(S.w, S.h) * (S.phone ? 0.24 : 0.2);
+      return function (t) {
+        var on = swell(t, 0.1, 0.8), come = 1 - Math.pow(1 - clamp01(t / 0.4), 3);
+        var shake = clamp01(1 - Math.abs(t - 0.4) / 0.08);
+        wash(S, dark ? 'rgba(50,0,0,.78)' : 'rgba(16,16,22,.78)', 'rgba(0,0,0,.97)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        dot(g, glow, S.cx, S.cy, R * 2.6, on * 0.45);
+        g.save();
+        g.translate(S.cx + rnd(-1, 1) * shake * 8, S.cy + rnd(-1, 1) * shake * 8);
+        g.scale(0.7 + come * 0.3, 0.7 + come * 0.3);
+        g.globalCompositeOperation = 'source-over'; fade(g, on * come);
+        g.fillStyle = dark ? '#e8d6d6' : '#e8e6df';
+        g.beginPath(); g.arc(0, -R * 0.15, R, Math.PI * 0.9, Math.PI * 2.1);
+        g.lineTo(R * 0.62, R * 0.75); g.lineTo(-R * 0.62, R * 0.75); g.closePath(); g.fill();
+        g.fillStyle = dark ? '#3a0000' : '#14141a';
+        [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * R * 0.4, R * 0.02, R * 0.26, R * 0.3, 0, 0, Math.PI * 2); g.fill(); });
+        g.beginPath(); g.moveTo(0, R * 0.3); g.lineTo(-R * 0.12, R * 0.52); g.lineTo(R * 0.12, R * 0.52); g.closePath(); g.fill();
+        g.lineWidth = R * 0.06; g.strokeStyle = g.fillStyle;
+        for (var k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * R * 0.18, R * 0.6); g.lineTo(k * R * 0.18, R * 0.78); g.stroke(); }
+        if (dark) {
+          g.globalCompositeOperation = 'lighter';
+          [-1, 1].forEach(function (s) { dot(g, glow, s * R * 0.4, R * 0.02, R * 0.25, on * (0.6 + 0.4 * Math.sin(t * 30))); });
+        }
+        g.restore();
+      };
+    };
+    // Hit die spent: a d8 tumbles in from above, bounces and settles glowing in the middle.
+    scenes.hitdie = function (S) {
+      var g = S.g, red = glowSprite('#ff6a5a'), R = Math.min(S.w, S.h) * (S.phone ? 0.16 : 0.12);
+      var dust = sparkBurst(Math.round(30 * S.more + 10), R * 2.4);
+      return function (t) {
+        var on = swell(t, 0.08, 0.82), u = clamp01(t / 0.55);
+        var bounce = u < 0.6 ? Math.pow(u / 0.6, 2) : 1 - Math.abs(Math.sin((u - 0.6) / 0.4 * Math.PI * 1.5)) * 0.12 * (1 - (u - 0.6) / 0.4);
+        var y = -R * 2 + (S.cy + R * 2) * bounce, spin = (1 - u) * 9;
+        wash(S, 'rgba(50,8,8,.75)', 'rgba(8,2,2,.95)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        dot(g, red, S.cx, y, R * 2.4, on * 0.5);
+        drawBurst(g, red, dust, S.cx, S.cy + R * 0.8, (t - 0.33) / 0.4, 0);
+        g.save(); g.translate(S.cx, y); g.rotate(spin);
+        g.globalCompositeOperation = 'source-over'; fade(g, on);
+        var top = [0, -R], right = [R * 0.8, 0], bottom = [0, R], left = [-R * 0.8, 0], mid = [R * 0.12, -R * 0.08];
+        [[top, right, mid, '#e45a4a'], [right, bottom, mid, '#b8352a'], [bottom, left, mid, '#8f2219'], [left, top, mid, '#f07a68']].forEach(function (f) {
+          g.fillStyle = f[3]; g.beginPath(); g.moveTo(f[0][0], f[0][1]); g.lineTo(f[1][0], f[1][1]); g.lineTo(f[2][0], f[2][1]); g.closePath(); g.fill();
+        });
+        g.strokeStyle = 'rgba(255,230,220,.8)'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, -R); g.lineTo(R * 0.8, 0); g.lineTo(0, R); g.lineTo(-R * 0.8, 0); g.closePath(); g.stroke();
+        g.restore();
+        bigText(g, '8', S.cx + R * 0.05, y - R * 0.05, R * 0.6, '#fff4ee', '#ff6a5a', on * clamp01((u - 0.7) / 0.3));
+      };
+    };
+    // Natural 20: fireworks and a huge golden 20.
+    scenes.crit = function (S) {
+      var g = S.g, colors = ['#ffd36a', '#ff6b8b', '#7fd0ff', '#9effa0', '#ffffff'], shots = [];
+      for (var i = 0; i < Math.round(7 * (S.phone ? 0.7 : 1)); i++) {
+        shots.push({ x: rnd(0.12, 0.88) * S.w, y: rnd(0.12, 0.5) * S.h, at: 0.05 + i * 0.07, sprite: glowSprite(colors[i % colors.length]),
+          list: sparkBurst(Math.round(55 * S.more + 15), Math.min(S.w, S.h) * rnd(0.18, 0.3)) });
+      }
+      var size = Math.min(S.w, S.h) * (S.phone ? 0.42 : 0.34);
+      return function (t) {
+        var on = swell(t, 0.08, 0.82), num = clamp01((t - 0.1) / 0.2);
+        wash(S, 'rgba(30,16,46,.78)', 'rgba(4,2,10,.96)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        shots.forEach(function (s) {
+          var rise = clamp01((t - s.at + 0.12) / 0.12);
+          if (rise < 1) dot(g, s.sprite, s.x, S.h - (S.h - s.y) * rise, 5, on * rise);
+          drawBurst(g, s.sprite, s.list, s.x, s.y, (t - s.at) / 0.5, S.h * 0.12);
+        });
+        bigText(g, '20', S.cx, S.cy, size * (0.5 + 0.5 * (1 - Math.pow(1 - num, 3))) * (1 + 0.03 * Math.sin(t * 18)), '#fff3c4', '#ffb21a', on * num);
+      };
+    };
+    // Natural 1: the colour drains, a grey 1 drops, cracks and falls apart into dust.
+    scenes.fumble = function (S) {
+      var g = S.g, dust = glowSprite('#9a9aa4'), bits = sparkBurst(Math.round(40 * S.more + 12), Math.min(S.w, S.h) * 0.2);
+      var size = Math.min(S.w, S.h) * (S.phone ? 0.4 : 0.32);
+      return function (t) {
+        var on = swell(t, 0.08, 0.82), drop = 1 - Math.pow(1 - clamp01(t / 0.25), 3), fall = clamp01((t - 0.55) / 0.35);
+        wash(S, 'rgba(46,46,52,.78)', 'rgba(12,12,16,.96)', on * 0.8, S.cx, S.cy);
+        var y = S.cy - S.h * 0.5 * (1 - drop) + fall * fall * S.h * 0.6;
+        bigText(g, '1', S.cx + rnd(-1, 1) * clamp01(1 - Math.abs(t - 0.27) / 0.05) * 10, y, size, '#c9c9cf', '#000000', on * (1 - fall));
+        if (t > 0.27) {
+          g.save(); g.globalCompositeOperation = 'source-over'; fade(g, on * (1 - fall));
+          g.strokeStyle = '#2a2a30'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(S.cx - size * 0.05, y - size * 0.4); g.lineTo(S.cx + size * 0.06, y - size * 0.1);
+          g.lineTo(S.cx - size * 0.04, y + size * 0.1); g.lineTo(S.cx + size * 0.05, y + size * 0.38); g.stroke();
+          g.restore();
+        }
+        g.globalCompositeOperation = 'lighter';
+        drawBurst(g, dust, bits, S.cx, y, (t - 0.5) / 0.45, S.h * 0.3);
+      };
+    };
+    // Exhaustion: a heavy violet-grey fog creeps in from the edges and everything sags.
+    scenes.exhaust = function (S) {
+      var g = S.g, fog = glowSprite('#6b5a80'), puffs = [];
+      for (var i = 0; i < Math.round(50 * S.more + 20); i++) {
+        var side = Math.floor(rnd(0, 4));
+        puffs.push({ side: side, p: rnd(0, 1), size: rnd(0.12, 0.25) * Math.max(S.w, S.h), at: rnd(0, 0.3) });
+      }
+      return function (t) {
+        var on = swell(t, 0.15, 0.8);
+        wash(S, 'rgba(32,24,44,.78)', 'rgba(6,4,10,.96)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'source-over';
+        puffs.forEach(function (f) {
+          var u = clamp01((t - f.at) / 0.6), creep = u * 0.25;
+          var x = f.side === 0 ? -f.size * 0.3 + creep * S.w : f.side === 1 ? S.w + f.size * 0.3 - creep * S.w : f.p * S.w;
+          var y = f.side === 2 ? -f.size * 0.3 + creep * S.h : f.side === 3 ? S.h + f.size * 0.3 - creep * S.h : f.p * S.h;
+          if (f.side < 2) y = f.p * S.h + u * 30; else x = f.p * S.w;
+          dot(g, fog, x, y + u * 25, f.size, on * 0.85 * u);
+        });
+      };
+    };
+    // Concentration lost: a bright focus ring trembles, cracks and shatters.
+    scenes.concbreak = function (S) {
+      var g = S.g, blue = glowSprite('#9aa0ff'), R = Math.min(S.w, S.h) * 0.2, shards = [];
+      for (var i = 0; i < 18; i++) {
+        var a = i / 18 * Math.PI * 2;
+        shards.push({ a0: a, a1: a + Math.PI * 2 / 18, v: rnd(0.3, 0.7) * Math.min(S.w, S.h), spin: rnd(-4, 4) });
+      }
+      return function (t) {
+        var on = swell(t, 0.08, 0.8), shake = clamp01(t / 0.3), br = clamp01((t - 0.32) / 0.5);
+        wash(S, 'rgba(16,18,40,.78)', 'rgba(3,3,10,.96)', on * 0.8, S.cx, S.cy);
+        g.globalCompositeOperation = 'lighter';
+        g.lineWidth = 8; g.strokeStyle = '#b8bcff';
+        if (br <= 0) {
+          dot(g, blue, S.cx, S.cy, R * 1.6, on * 0.4);
+          var j = shake * 6;
+          fade(g, on); g.beginPath(); g.arc(S.cx + rnd(-j, j), S.cy + rnd(-j, j), R, 0, Math.PI * 2); g.stroke();
+          return;
+        }
+        var e = 1 - Math.pow(1 - br, 2);
+        shards.forEach(function (s) {
+          var mid = (s.a0 + s.a1) / 2, d = s.v * e;
+          g.save(); g.translate(S.cx + Math.cos(mid) * d, S.cy + Math.sin(mid) * d + br * br * S.h * 0.2);
+          g.rotate(s.spin * br); fade(g, on * (1 - br));
+          g.beginPath(); g.arc(-Math.cos(mid) * R * 0, 0, R, s.a0 - mid, s.a1 - mid); g.stroke();
+          g.restore();
+        });
+        dot(g, blue, S.cx, S.cy, R * 2 * (1 - br), on * (1 - br) * 0.8);
+      };
+    };
+
     // Healing: a warm green glow rises from below, motes and crosses float up, a soft pulse
     // ring with a heartbeat goes out from the middle.
     scenes.healing = function (S) {
@@ -7469,11 +7835,17 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
     };
 
     // 1..9 by the share of maximum HP: a tenth of it is about tier 2, half of it the top.
+    function fieldText(id) { return ((document.querySelector('[data-id="' + id + '"]') || {}).textContent || '').trim(); }
+    function fieldNumber(id) { var v = fieldText(id); return v === '' ? NaN : Number(v); }
+    function ticked(prefix) {
+      return Array.prototype.filter.call(document.querySelectorAll('input[data-id^="' + prefix + '"]'),
+        function (x) { return x.checked && !x.hidden; }).length;
+    }
     function hpTier(amount) {
       var max = Number((document.querySelector('[data-id="hp-max"]') || {}).textContent) || 60;
       return Math.max(1, Math.min(9, Math.round(amount / max * 18)));
     }
-    function playEpic(sceneName, color, level, name, origin) {
+    function playEpic(sceneName, color, level, name, origin, label) {
       stopEpic();
       var tier = Math.max(0, Math.min(9, level));
       var duration = 1500 + tier * 180;
@@ -7501,7 +7873,7 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
       var g = canvas.getContext('2d');
       var hex = /^#[0-9a-f]{6}$/i.test(color) ? parseInt(color.slice(1), 16) : 0x7f83ca;
       var S = { g: g, root: root, canvas: canvas, w: w, h: h, cx: w / 2, cy: h / 2, ox: origin.x, oy: origin.y,
-        tier: tier, k: tier / 9, more: (0.5 + tier / 9) * (phone ? 0.6 : 1), phone: phone, color: color,
+        label: label, tier: tier, k: tier / 9, more: (0.5 + tier / 9) * (phone ? 0.6 : 1), phone: phone, color: color,
         rgb: [hex >> 16 & 255, hex >> 8 & 255, hex & 255] };
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       var draw = scenes[root.dataset.scene](S);
@@ -7636,6 +8008,7 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
       // bookkeeping, not a cast: it keeps the ordinary burst - it used to play a scene picked
       // by the slot level, which looked like a replay of the last spell.
       var epicPick = null, hpAmount = Number(detail.amount);
+      var pip = detail.button && detail.button.matches && detail.button.matches('input[type=checkbox][data-id]') ? detail.button : null;
       if (mode === 'epic') {
         if (detail.kind === 'spell') {
           epicPick = [epicScenes[key] || 'bless', (profiles[key] || profile)[0], level,
@@ -7643,14 +8016,42 @@ var SYNC = {"db": "https://alvarey-default-rtdb.europe-west1.firebasedatabase.ap
         } else if (key === 'heroic-inspiration' && detail.symbol === '✓') {
           epicPick = ['heroic', '#d9a21c', 4, 'Героическое вдохновение'];
         } else if (detail.kind === 'damage' && hpAmount < 0) {
-          epicPick = ['damage', '#d4555d', hpTier(-hpAmount), '−' + (-hpAmount)];
+          epicPick = fieldNumber('hp-now') === 0 ? ['down', '#b02a2a', 4, '0 хитов · −' + (-hpAmount)] :
+            ['damage', '#d4555d', hpTier(-hpAmount), '−' + (-hpAmount)];
         } else if (detail.kind === 'heal' && hpAmount > 0) {
           epicPick = ['healing', '#3fae63', hpTier(hpAmount), '+' + hpAmount];
+        } else if (key === 'progression-level' && hpAmount > 0) {
+          epicPick = ['levelup', '#d9a21c', 7, 'Новый уровень', fieldText('level')];
+        } else if (key === 'rest-long') {
+          epicPick = ['night', '#6d7fd6', 4, 'Долгий отдых'];
+        } else if (key === 'rest-short' || key === 'rest-bad') {
+          epicPick = ['campfire', '#e0782a', 3, key === 'rest-bad' ? 'Плохой долгий отдых' : 'Короткий отдых'];
+        } else if (key === 'resource-hit-die' && hpAmount < 0) {
+          epicPick = ['hitdie', '#c0392b', 3, 'Кость хитов'];
+        } else if (key === 'dice-crit') {
+          epicPick = ['crit', '#f0c040', 7, 'Натуральная 20!'];
+        } else if (key === 'dice-fail') {
+          epicPick = ['fumble', '#7d7d7d', 2, 'Натуральная 1'];
+        } else if (key === 'condition-exhaustion') {
+          epicPick = ['exhaust', '#6b4f8a', 3, 'Истощение · ступень ' + ticked('exh-')];
+        } else if (key === 'concentration' && detail.symbol === '×') {
+          epicPick = ['concbreak', '#7f83ca', 3, 'Концентрация потеряна'];
+        } else if (pip && pip.checked && /^insp\d/.test(pip.dataset.id || '')) {
+          var ally = pip.closest('.ally'), who = ally && ally.querySelector('.n');
+          epicPick = ['note', '#e0b03a', 3, 'Вдохновение барда → ' + (who ? who.textContent.trim() : 'союзнику')];
+        } else if (pip && pip.checked && /^ds-/.test(pip.dataset.id || '')) {
+          var made = ticked('ds-');
+          epicPick = made >= 3 ? ['stable', '#f0c75a', 4, 'Три успеха · стабилизирован'] :
+            ['lifesave', '#f3e3a0', 3, 'Спасбросок от смерти · успех ' + made + '/3'];
+        } else if (pip && pip.checked && /^df-/.test(pip.dataset.id || '')) {
+          var failed = ticked('df-');
+          epicPick = ['skull', '#8a1c1c', failed >= 3 ? 4 : 3,
+            failed >= 3 ? 'Три провала' : 'Спасбросок от смерти · провал ' + failed + '/3'];
         }
       }
       if (epicPick) {
         playEpic(epicPick[0], epicPick[1], epicPick[2], epicPick[3],
-          { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+          { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, epicPick[4]);
       }
     });
     paintPreference();
